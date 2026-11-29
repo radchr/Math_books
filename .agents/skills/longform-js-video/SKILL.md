@@ -25,9 +25,12 @@ Full architecture & schema reference: [docs/longform-js-pipeline.md](../../../do
    - Every chapter is synthesized via Gemini TTS (`uv run math-books longform tts <id>`) and verified by local `faster-whisper` (`voiceover_qa.py`).
    - Follow stress/pronunciation rules: write numbers in natural spoken words, use `ё` in Russian scripts, avoid raw LaTeX/abbreviations in `text`, and keep `formula` strictly in KaTeX-compatible LaTeX.
    - Never modify immutable clips under `videos/video_<id>/<lang>/audio/clips/` in place.
-3. **Remotion JS/TS Type Safety & Visual QA:**
-   - After any edit to `renderer-js/src/`, run `cd renderer-js && npx tsc --noEmit`.
-   - Always inspect every extracted preview frame (`videos/video_<id>/<lang>/preview_frames/<chapter_id>_mid.png` or `preview_frames_draft/`) with `read_file` to verify: (1) zero text/badge overflow, (2) crisp KaTeX rendering, (3) live Whisper word-synced subtitles, (4) clean 16:9 visual hierarchy.
+3. **Remotion JS/TS Type Safety, Localization & Math Fidelity:**
+   - **Never hardcode single-language (e.g., Russian) UI labels inside SVG components.** All static labels in `MathVisuals.tsx` and `AksiomaCinema.tsx` must come from localized dictionaries (`VISUAL_STRINGS[language]`, `CINEMA_UI[language]`) driven by the `language` prop (`uk` / `ru` / `en`).
+   - **Use exact mathematical constants in procedural visuals** (e.g., golden spiral growth factor $b = \frac{2\ln\varphi}{\pi}$ rather than approximate magic numbers).
+   - Register any new visual template in `SUPPORTED_JS_VISUALS` and any new composition in `SUPPORTED_JS_COMPOSITIONS` ([longform.py](../../../src/math_books/longform.py)).
+   - After any edit to `renderer-js/src/`, run `just check-js` (`cd renderer-js && npx tsc --noEmit`) — this check is also enforced in CI (`.github/workflows/ci.yml`).
+   - Always inspect every extracted preview frame (`videos/video_<id>/<lang>/preview_frames/<chapter_id>_mid.png` or `preview_frames_draft/`) with `read_file` to verify: (1) zero text/badge overflow, (2) crisp KaTeX rendering, (3) live Whisper word-synced subtitles, (4) clean 16:9 visual hierarchy and matching language labels.
 
 ---
 
@@ -70,7 +73,7 @@ uv run math-books longform build <id> --draft
 # Full 1920x1080 production build (resumable per-chapter chunks + lossless concat + audio/music mux)
 uv run math-books longform build <id> --concurrency 4
 ```
-- `build_longform_video()` enforces `max_duration_s <= 1200` (20 min), auto-detects system Chrome/Chromium, caches each chapter chunk under `segments/` keyed by chapter payload + renderer source hash (so interrupted 20-min builds resume instantly and single-chapter edits only re-render that chapter), and writes:
+- `build_longform_video()` enforces `max_duration_s <= 1200` (20 min), derives frame boundaries from cumulative audio seconds (zero cumulative A/V drift, ≤ 0.5 frame), holds a build lock (`audio_lock(vdir)`), auto-detects system Chrome/Chromium, caches each chapter chunk under `segments/` keyed by chapter payload + composition + renderer source hash, automatically prunes stale cached chunks on full builds, and writes:
   - `videos/video_<id>/<lang>/<id>_16x9.mp4`
   - `videos/video_<id>/<lang>/<id>_16x9.build.json`
   - `videos/video_<id>/<lang>/bundle.json`
@@ -82,6 +85,5 @@ uv run math-books longform build <id> --concurrency 4
 1. Read all extracted PNGs in `preview_frames/` with `read_file` and verify `youtube_chapters.txt`.
 2. Run repository checks if Python or TS code was modified:
    ```bash
-   uv run ruff format --check src tests && uv run ruff check src tests && uv run ty check && uv run python -m unittest tests/test_longform.py -v
-   cd renderer-js && npx tsc --noEmit
+   just check && uv run python -m unittest discover -s tests -p "test_longform.py" -v
    ```

@@ -2,8 +2,8 @@
 
 ## Overview
 This workspace contains tools and pipelines for:
-1. **STEM & STEM-Basketball Short Videos (9:16 vertical, 1080×1920 — Main Pipeline):** Engaging TikTok/Shorts-style educational videos (`uk`/`ru`/`en`) connecting classic science/math books (Ahrens 1924, Perelman 1925, etc.) and real-world/NBA phenomena to mathematics, physics, chemistry, biology, probability, and statistics. Supports both **voiceover (TTS + ASR QA)** (55–70s) and **`music_only`** (reusable music bed + on-screen captions/diagrams, 20–45s). The 7 legacy Russian basketball Python scenes remain intact.
-2. **Long-Form 16:9 Anthology Videos (1920×1080, up to 20 min — Alternative JS/Remotion Pipeline):** Widescreen multi-chapter YouTube videos combining the **Python Brain** (`src/math_books/longform.py`: mandatory SymPy editorial review, multi-beat chapters, Gemini TTS + local `faster-whisper` ASR QA + word timestamps, resumable per-chapter chunked rendering with SHA-256 caching, quiet background music mixing, YouTube chapters, provenance) with the **Remotion JS/TS Renderer** (`renderer-js/`: default dark-editorial cinema composition `AksiomaCinema.tsx` with full-bleed generative SVG math & borderless glowing KaTeX, optional card-based `AnthologyVideo.tsx`, plus live browser Studio). See `docs/longform-js-pipeline.md`.
+1. **STEM & STEM-Basketball Short Videos (9:16 vertical, 1080×1920 — Main Pipeline):** Engaging TikTok/Shorts-style educational videos (`uk`/`ru`/`en`) connecting classic science/math books (Ahrens 1924, Perelman 1925, etc.) and real-world/NBA phenomena to mathematics, physics, chemistry, biology, probability, and statistics. Supports both **voiceover (TTS + ASR QA)** (55–70s) and **`music_only`** (reusable music bed + on-screen captions/diagrams, 20–45s). Existing legacy/bespoke Python scenes in `VIDEO_TOPICS` (16 entries, including the 7 original Russian scenes) remain intact; all new multilingual topics should use declarative `content/lessons/*.json` rather than copy-pasting Python scenes.
+2. **Long-Form 16:9 Anthology Videos (1920×1080, up to 20 min — Alternative JS/Remotion Pipeline):** Widescreen multi-chapter YouTube videos combining the **Python Brain** (`src/math_books/longform.py`: mandatory SymPy editorial review, multi-beat chapters, cumulative-time zero-drift frame sync ≤ 0.5 frame, strict composition validation, Gemini TTS + local `faster-whisper` ASR QA + word timestamps, locked resumable per-chapter chunked rendering with SHA-256 caching and automatic stale-segment pruning, quiet background music mixing, YouTube chapters, provenance) with the **Remotion JS/TS Renderer** (`renderer-js/`: default dark-editorial cinema composition `AksiomaCinema.tsx` with full-bleed generative SVG math, exact golden-spiral geometry & borderless glowing KaTeX, optional card-based `AnthologyVideo.tsx`, localized `uk`/`ru`/`en` `MathVisuals.tsx`, plus live browser Studio). See `docs/longform-js-pipeline.md`.
 3. **Math Book Digitization:** Local prototype merging previously downloaded `mathedu.ru` HTML/scans and MinerU JSON, cropping illustrations, and assembling Markdown (`data/sample_md/`). Acquisition/API integrations are not implemented by `digitize`.
 
 ## Tech Stack & Environment
@@ -15,7 +15,7 @@ This workspace contains tools and pipelines for:
   - Ukrainian fallback TTS chain (used automatically for `--lang uk` only when Gemini is unavailable, or explicitly via `--lang uk --provider uk`, `voice_profiles.toml`): `StyleTTS2` (`microgravity/styletts2-ukrainian`) → optional local `Piper` (`uk_UA-oleksa-high`, requires external `piper` package & local ONNX models) → `Edge TTS` (`uk-UA-OstapNeural`), with batch voice pinning and 24 kHz mono PCM WAV normalization
   - Reusable music bank (`assets/music/`): local procedural synthesis (`procedural`), optional AI backends (`lyria`, HuggingFace Spaces `musicgen`/`ace_step`), and CC0/royalty-free track import via `ffmpeg` (`math-books music`).
   - Historical acquisition experiments used `HF-TOKEN` / `OPENROUTER_API_KEY`; the current local `digitize` command does not consume these credentials.
-- **Quality Gate & CI:** `Justfile` (`just fix`, `just check`, `just test`, `just ci`), `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `ruff`, `ty` (Astral type checker), `unittest` + `hypothesis` property-based tests.
+- **Quality Gate & CI:** `Justfile` (`just fix`, `just check`, `just check-js`, `just test`, `just ci`), `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `ruff`, `ty` (Astral type checker), `tsc --noEmit` (`renderer-js/`), `unittest` + `hypothesis` property-based tests.
 
 ## Project Structure
 - `src/math_books/`
@@ -68,9 +68,10 @@ New media lives in `videos/video_<topic>/<lang>/`; reviews in `content_reviews/<
 Lessons may use `audio_mode: "voiceover"` (default, TTS + ASR QA) or `audio_mode: "music_only"`
 (music bed from `assets/music/` + on-screen captions/diagrams and timed `cues`).
 **`music_only` skips TTS/ASR, but NEVER skips `content_review.py`, bank storage, or build provenance checks.**
-Never translate or regenerate the seven legacy topics unless explicitly requested.
-Future QA is language-aware; the legacy Python scenes remain Russian. Do not infer
-speech language from provider alone or reuse approval between languages.
+Never translate or regenerate the seven original legacy topics unless explicitly requested.
+**Never copy-paste full `*_scene.py` files into `*_en_scene.py` / `*_uk_scene.py` for new translations** — use declarative `content/lessons/<topic>.json` (preferred) or parameterize a single Python scene with a localized string table.
+Avoid casual edits to `video_ui.py` or `lesson_math.py` (`SUPPORTING_FILES`), as modifying them invalidates existing `content_reviews/*.json` dossiers until re-reviewed.
+Future QA is language-aware; do not infer speech language from provider alone or reuse approval between languages.
 
 1. **Always use `uv run`** when executing Python or `manim` commands.
 2. **Manim + Audio Sync:** Do NOT use `self.add_sound()` inside `Scene` (Manim caching drops audio on subsequent scenes). Always render a silent `.mp4` and mux the `wave`-concatenated `.wav` track via `ffmpeg`. Use `self.run_segment(segment_fn, duration)` and `self._pad(duration)` (which measures authoritative `self.renderer.time` and runs `self.check_frame_bounds()`), use `self.word_timestamp(scene_id, target_word, fallback=..., after_s=...)` in legacy scenes (consumes the verified `timing_snapshot` with exact Unicode matching) or declared `cues` (`cue_timeline.py`) in declarative lessons, and fade out scenes with `FadeOut(Group(*self.mobjects), run_time=0.4)`.

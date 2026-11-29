@@ -5,6 +5,100 @@ import type { ChapterVisual } from "../types";
 interface MathVisualsProps {
   visual: ChapterVisual;
   progress: number; // 0..1 across chapter narration
+  language?: string;
+}
+
+interface VisualStrings {
+  zeroNineTitle: string;
+  currentPoint: string;
+  gapToOne: string;
+  gabrielTitle: string;
+  volumeFinite: string;
+  areaInfinite: string;
+  hilbertTitle: (order: number, count: number) => string;
+  hilbertFooter: string;
+  defaultSteps: string[];
+  defaultBars: Array<{ label: string; value: number; unit: string; color: string }>;
+  defaultCompareTitle: string;
+  defaultParabolaTitle: string;
+  parabolaTopBand: string;
+  defaultTimeline: Array<{ label: string; detail: string }>;
+}
+
+const VISUAL_STRINGS: Record<string, VisualStrings> = {
+  uk: {
+    zeroNineTitle: "Відстань між 0.(9) і 1 прямує до нуля",
+    currentPoint: "Поточна точка",
+    gapToOne: "Зазор до 1",
+    gabrielTitle: "Обертання кривої y = 1 / x навколо осі X (x ≥ 1)",
+    volumeFinite: "Об'єм V = π (скінченний!)",
+    areaInfinite: "Площа S = ∞",
+    hilbertTitle: (order, count) => `Крива Гільберта — порядок n = ${order} (точок: ${count})`,
+    hilbertFooter: "Одна 1D-лінія проходить через кожну точку 2D-квадрата!",
+    defaultSteps: ["Крок 1", "Крок 2", "Крок 3"],
+    defaultBars: [
+      { label: "Варіант A", value: 1.0, unit: "", color: "#38BDF8" },
+      { label: "Варіант B", value: 1.33, unit: "", color: "#34D399" },
+    ],
+    defaultCompareTitle: "Порівняння величин",
+    defaultParabolaTitle: "Парабола польоту: 50% часу у верхній чверті",
+    parabolaTopBand: "Верхні 25% висоти = 50% часу!",
+    defaultTimeline: [
+      { label: "Крок 1", detail: "Спостереження" },
+      { label: "Крок 2", detail: "Модель" },
+      { label: "Крок 3", detail: "Доведення" },
+    ],
+  },
+  en: {
+    zeroNineTitle: "Distance between 0.(9) and 1 approaches zero",
+    currentPoint: "Current point",
+    gapToOne: "Gap to 1",
+    gabrielTitle: "Rotating y = 1 / x around the X-axis (x ≥ 1)",
+    volumeFinite: "Volume V = π (finite!)",
+    areaInfinite: "Surface Area S = ∞",
+    hilbertTitle: (order, count) => `Hilbert Curve — order n = ${order} (points: ${count})`,
+    hilbertFooter: "A single 1D curve fills every point of a 2D square!",
+    defaultSteps: ["Step 1", "Step 2", "Step 3"],
+    defaultBars: [
+      { label: "Option A", value: 1.0, unit: "", color: "#38BDF8" },
+      { label: "Option B", value: 1.33, unit: "", color: "#34D399" },
+    ],
+    defaultCompareTitle: "Value Comparison",
+    defaultParabolaTitle: "Flight Parabola: 50% of time in the top quarter",
+    parabolaTopBand: "Top 25% of height = 50% of time!",
+    defaultTimeline: [
+      { label: "Step 1", detail: "Observation" },
+      { label: "Step 2", detail: "Model" },
+      { label: "Step 3", detail: "Proof" },
+    ],
+  },
+  ru: {
+    zeroNineTitle: "Расстояние между 0.(9) и 1 стремится к нулю",
+    currentPoint: "Текущая точка",
+    gapToOne: "Зазор до 1",
+    gabrielTitle: "Вращение кривой y = 1 / x вокруг оси X (x ≥ 1)",
+    volumeFinite: "Объём V = π (конечен!)",
+    areaInfinite: "Площадь S = ∞",
+    hilbertTitle: (order, count) => `Кривая Гильберта — порядок n = ${order} (точек: ${count})`,
+    hilbertFooter: "Одна 1D-линия проходит через каждую точку 2D-квадрата!",
+    defaultSteps: ["Шаг 1", "Шаг 2", "Шаг 3"],
+    defaultBars: [
+      { label: "Вариант A", value: 1.0, unit: "", color: "#38BDF8" },
+      { label: "Вариант B", value: 1.33, unit: "", color: "#34D399" },
+    ],
+    defaultCompareTitle: "Сравнение величин",
+    defaultParabolaTitle: "Парабола полёта: 50% времени в верхней четверти",
+    parabolaTopBand: "Верхние 25% высоты = 50% времени!",
+    defaultTimeline: [
+      { label: "Шаг 1", detail: "Наблюдение" },
+      { label: "Шаг 2", detail: "Модель" },
+      { label: "Шаг 3", detail: "Доказательство" },
+    ],
+  },
+};
+
+function getVisualStrings(language?: string): VisualStrings {
+  return (language && VISUAL_STRINGS[language]) || VISUAL_STRINGS.ru;
 }
 
 function hilbertPoints(order: number): Array<[number, number]> {
@@ -36,7 +130,7 @@ function hilbertPoints(order: number): Array<[number, number]> {
   return pts;
 }
 
-const NumberLineLimitVisual: React.FC<{ progress: number }> = ({ progress }) => {
+const NumberLineLimitVisual: React.FC<{ progress: number; ui: VisualStrings }> = ({ progress, ui }) => {
   const steps = [
     { label: "0.9", gap: "10⁻¹", x: 540 },
     { label: "0.99", gap: "10⁻²", x: 675 },
@@ -55,7 +149,7 @@ const NumberLineLimitVisual: React.FC<{ progress: number }> = ({ progress }) => 
     <svg width="960" height="620" viewBox="0 0 960 620">
       <rect x="20" y="20" width="920" height="580" rx="28" fill="#0F172A" stroke="#38BDF8" strokeWidth="2.5" />
       <text x="480" y="92" textAnchor="middle" fill="#94A3B8" fontSize="26" fontFamily="DejaVu Sans, sans-serif">
-        Расстояние между 0.(9) и 1 стремится к нулю
+        {ui.zeroNineTitle}
       </text>
 
       {/* Main number line */}
@@ -76,7 +170,7 @@ const NumberLineLimitVisual: React.FC<{ progress: number }> = ({ progress }) => 
       {/* Live readout cards */}
       <rect x="120" y="435" width="330" height="110" rx="18" fill="#1E293B" stroke="#FACC15" strokeWidth="2" />
       <text x="285" y="478" textAnchor="middle" fill="#94A3B8" fontSize="22" fontFamily="DejaVu Sans, sans-serif">
-        Текущая точка
+        {ui.currentPoint}
       </text>
       <text x="285" y="524" textAnchor="middle" fill="#FACC15" fontSize="34" fontWeight="bold" fontFamily="DejaVu Sans, sans-serif">
         {active.label}
@@ -84,7 +178,7 @@ const NumberLineLimitVisual: React.FC<{ progress: number }> = ({ progress }) => 
 
       <rect x="510" y="435" width="330" height="110" rx="18" fill="#1E293B" stroke="#34D399" strokeWidth="2" />
       <text x="675" y="478" textAnchor="middle" fill="#94A3B8" fontSize="22" fontFamily="DejaVu Sans, sans-serif">
-        Зазор до 1
+        {ui.gapToOne}
       </text>
       <text x="675" y="524" textAnchor="middle" fill="#34D399" fontSize="34" fontWeight="bold" fontFamily="DejaVu Sans, sans-serif">
         {active.gap}
@@ -93,7 +187,7 @@ const NumberLineLimitVisual: React.FC<{ progress: number }> = ({ progress }) => 
   );
 };
 
-const GabrielHornVisual: React.FC<{ progress: number }> = ({ progress }) => {
+const GabrielHornVisual: React.FC<{ progress: number; ui: VisualStrings }> = ({ progress, ui }) => {
   const maxX = interpolate(progress, [0, 0.85, 1], [2.2, 11.5, 11.5], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -119,7 +213,7 @@ const GabrielHornVisual: React.FC<{ progress: number }> = ({ progress }) => {
     <svg width="960" height="620" viewBox="0 0 960 620">
       <rect x="20" y="20" width="920" height="580" rx="28" fill="#0F172A" stroke="#38BDF8" strokeWidth="2.5" />
       <text x="480" y="76" textAnchor="middle" fill="#94A3B8" fontSize="26" fontFamily="DejaVu Sans, sans-serif">
-        Вращение кривой y = 1 / x вокруг оси X (x ≥ 1)
+        {ui.gabrielTitle}
       </text>
 
       {/* Axis */}
@@ -148,18 +242,18 @@ const GabrielHornVisual: React.FC<{ progress: number }> = ({ progress }) => {
       {/* Volume vs Area badges */}
       <rect x="60" y="470" width="400" height="92" rx="16" fill="#1E293B" stroke="#34D399" strokeWidth="2.5" />
       <text x="260" y="525" textAnchor="middle" fill="#34D399" fontSize="26" fontWeight="bold" fontFamily="DejaVu Sans, sans-serif">
-        Объём V = π (конечен!)
+        {ui.volumeFinite}
       </text>
 
       <rect x="500" y="470" width="400" height="92" rx="16" fill="#1E293B" stroke="#FB7185" strokeWidth="2.5" />
       <text x="700" y="525" textAnchor="middle" fill="#FB7185" fontSize="26" fontWeight="bold" fontFamily="DejaVu Sans, sans-serif">
-        Площадь S = ∞
+        {ui.areaInfinite}
       </text>
     </svg>
   );
 };
 
-const HilbertCurveVisual: React.FC<{ progress: number }> = ({ progress }) => {
+const HilbertCurveVisual: React.FC<{ progress: number; ui: VisualStrings }> = ({ progress, ui }) => {
   const order = progress < 0.2 ? 1 : progress < 0.42 ? 2 : progress < 0.68 ? 3 : 4;
   const pts = hilbertPoints(order);
   const pad = 95;
@@ -175,19 +269,23 @@ const HilbertCurveVisual: React.FC<{ progress: number }> = ({ progress }) => {
     <svg width="960" height="620" viewBox="0 0 960 620">
       <rect x="20" y="20" width="920" height="580" rx="28" fill="#0F172A" stroke="#38BDF8" strokeWidth="2.5" />
       <text x="480" y="68" textAnchor="middle" fill="#94A3B8" fontSize="26" fontFamily="DejaVu Sans, sans-serif">
-        Кривая Гильберта — порядок n = {order} (точек: {pts.length})
+        {ui.hilbertTitle(order, pts.length)}
       </text>
       <rect x={ox} y={oy} width={size} height={size} fill="#1E293B" stroke="#64748B" strokeWidth="2.5" />
       <path d={d} fill="none" stroke="#34D399" strokeWidth={order >= 4 ? 3 : 5} strokeLinecap="round" strokeLinejoin="round" />
       <text x="480" y="572" textAnchor="middle" fill="#FACC15" fontSize="22" fontWeight="bold" fontFamily="DejaVu Sans, sans-serif">
-        Одна 1D-линия проходит через каждую точку 2D-квадрата!
+        {ui.hilbertFooter}
       </text>
     </svg>
   );
 };
 
-const ProofStepsVisual: React.FC<{ progress: number; params?: Record<string, unknown> }> = ({ progress, params }) => {
-  const steps = Array.isArray(params?.steps) ? (params.steps as string[]) : ["Шаг 1", "Шаг 2", "Шаг 3"];
+const ProofStepsVisual: React.FC<{ progress: number; ui: VisualStrings; params?: Record<string, unknown> }> = ({
+  progress,
+  ui,
+  params,
+}) => {
+  const steps = Array.isArray(params?.steps) ? (params.steps as string[]) : ui.defaultSteps;
   const visible = Math.max(1, Math.ceil(progress * steps.length));
   return (
     <svg width="960" height="620" viewBox="0 0 960 620">
@@ -218,17 +316,15 @@ const ProofStepsVisual: React.FC<{ progress: number; params?: Record<string, unk
   );
 };
 
-const CompareBarsVisual: React.FC<{ progress: number; params?: Record<string, unknown> }> = ({
+const CompareBarsVisual: React.FC<{ progress: number; ui: VisualStrings; params?: Record<string, unknown> }> = ({
   progress,
+  ui,
   params,
 }) => {
   const rawBars = Array.isArray(params?.bars)
     ? (params.bars as Array<{ label: string; value: number; unit?: string; color?: string }>)
-    : [
-        { label: "Вариант A", value: 1.0, unit: "", color: "#38BDF8" },
-        { label: "Вариант B", value: 1.33, unit: "", color: "#34D399" },
-      ];
-  const title = typeof params?.title === "string" ? params.title : "Сравнение величин";
+    : ui.defaultBars;
+  const title = typeof params?.title === "string" ? params.title : ui.defaultCompareTitle;
   const maxVal = Math.max(0.001, ...rawBars.map((b) => Number(b.value) || 0));
   const ease = Math.min(1, progress * 1.45);
 
@@ -267,11 +363,12 @@ const CompareBarsVisual: React.FC<{ progress: number; params?: Record<string, un
   );
 };
 
-const ParabolaHangtimeVisual: React.FC<{ progress: number; params?: Record<string, unknown> }> = ({
+const ParabolaHangtimeVisual: React.FC<{ progress: number; ui: VisualStrings; params?: Record<string, unknown> }> = ({
   progress,
+  ui,
   params,
 }) => {
-  const title = typeof params?.title === "string" ? params.title : "Парабола полёта: 50% времени в верхней четверти";
+  const title = typeof params?.title === "string" ? params.title : ui.defaultParabolaTitle;
   const t = Math.min(1, Math.max(0, progress * 1.15));
   const x0 = 110;
   const x1 = 850;
@@ -298,7 +395,7 @@ const ParabolaHangtimeVisual: React.FC<{ progress: number; params?: Record<strin
       <rect x="90" y={baseY - peakH - 12} width="780" height={peakH * 0.25 + 12} fill="rgba(250, 204, 21, 0.12)" />
       <line x1="90" y1={topBandY} x2="870" y2={topBandY} stroke="#FACC15" strokeWidth="2" strokeDasharray="8 6" />
       <text x="860" y={topBandY - 12} textAnchor="end" fill="#FACC15" fontSize="20" fontFamily="DejaVu Sans, sans-serif">
-        Верхние 25% высоты = 50% времени!
+        {ui.parabolaTopBand}
       </text>
       <line x1="90" y1={baseY} x2="870" y2={baseY} stroke="#64748B" strokeWidth="3" />
       <path d={curvePts.join(" ")} fill="none" stroke="#38BDF8" strokeWidth="5" />
@@ -307,17 +404,14 @@ const ParabolaHangtimeVisual: React.FC<{ progress: number; params?: Record<strin
   );
 };
 
-const TimelineCardsVisual: React.FC<{ progress: number; params?: Record<string, unknown> }> = ({
+const TimelineCardsVisual: React.FC<{ progress: number; ui: VisualStrings; params?: Record<string, unknown> }> = ({
   progress,
+  ui,
   params,
 }) => {
   const items = Array.isArray(params?.items)
     ? (params.items as Array<{ label: string; detail: string }>)
-    : [
-        { label: "Шаг 1", detail: "Наблюдение" },
-        { label: "Шаг 2", detail: "Модель" },
-        { label: "Шаг 3", detail: "Доказательство" },
-      ];
+    : ui.defaultTimeline;
   const visible = Math.max(1, Math.ceil(progress * items.length));
   return (
     <svg width="960" height="620" viewBox="0 0 960 620">
@@ -342,21 +436,22 @@ const TimelineCardsVisual: React.FC<{ progress: number; params?: Record<string, 
   );
 };
 
-export const MathVisuals: React.FC<MathVisualsProps> = ({ visual, progress }) => {
+export const MathVisuals: React.FC<MathVisualsProps> = ({ visual, progress, language }) => {
+  const ui = getVisualStrings(language);
   switch (visual.template) {
     case "number_line_limit":
-      return <NumberLineLimitVisual progress={progress} />;
+      return <NumberLineLimitVisual progress={progress} ui={ui} />;
     case "gabriel_horn":
-      return <GabrielHornVisual progress={progress} />;
+      return <GabrielHornVisual progress={progress} ui={ui} />;
     case "hilbert_curve":
-      return <HilbertCurveVisual progress={progress} />;
+      return <HilbertCurveVisual progress={progress} ui={ui} />;
     case "compare_bars":
-      return <CompareBarsVisual progress={progress} params={visual.params} />;
+      return <CompareBarsVisual progress={progress} ui={ui} params={visual.params} />;
     case "parabola_hangtime":
-      return <ParabolaHangtimeVisual progress={progress} params={visual.params} />;
+      return <ParabolaHangtimeVisual progress={progress} ui={ui} params={visual.params} />;
     case "timeline_cards":
-      return <TimelineCardsVisual progress={progress} params={visual.params} />;
+      return <TimelineCardsVisual progress={progress} ui={ui} params={visual.params} />;
     default:
-      return <ProofStepsVisual progress={progress} params={visual.params} />;
+      return <ProofStepsVisual progress={progress} ui={ui} params={visual.params} />;
   }
 };

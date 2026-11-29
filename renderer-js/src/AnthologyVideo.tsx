@@ -179,7 +179,7 @@ const ChapterStage: React.FC<{ chapter: ChapterBundle; globalProgress: number; l
       {/* Main 16:9 Split-Screen: Left Animated Visual (960x620) + Right Formula & Takeaway */}
       <div style={{ display: "flex", gap: 44, alignItems: "center", flex: 1, marginTop: 22 }}>
         <div style={{ flex: "0 0 960px" }}>
-          <MathVisuals visual={activeBeat.visual} progress={progress} />
+          <MathVisuals visual={activeBeat.visual} progress={progress} language={language} />
         </div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 32 }}>
           <FormulaBox latex={activeBeat.formula} fontSize={40} />

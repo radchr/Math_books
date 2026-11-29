@@ -5,7 +5,36 @@ import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig } 
 import type { AnthologyBundle, BeatBundle, ChapterBundle } from "./types";
 import { MathVisuals } from "./components/MathVisuals";
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+function toRoman(num: number): string {
+  const n = Math.max(1, Math.floor(num));
+  const table: Array<[number, string]> = [
+    [1000, "M"],
+    [900, "CM"],
+    [500, "D"],
+    [400, "CD"],
+    [100, "C"],
+    [90, "XC"],
+    [50, "L"],
+    [40, "XL"],
+    [10, "X"],
+    [9, "IX"],
+    [5, "V"],
+    [4, "IV"],
+    [1, "I"],
+  ];
+  let rem = n;
+  let out = "";
+  for (const [val, sym] of table) {
+    while (rem >= val) {
+      out += sym;
+      rem -= val;
+    }
+  }
+  return out;
+}
+
+const GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2;
+const GOLDEN_SPIRAL_B = (2 * Math.log(GOLDEN_RATIO)) / Math.PI; // exact growth factor: r(theta + pi/2) = phi * r(theta)
 
 const CINEMA_UI: Record<string, { eyebrow: string; chapter: string; outroTitle: string; outroSub: string }> = {
   uk: {
@@ -99,12 +128,12 @@ const GoldenPhyllotaxisCanvas: React.FC<{ progress: number; frame: number }> = (
   const visibleDots = Math.floor(Math.min(1, progress * 1.15) * totalDots);
   const rot = frame * 0.004;
 
-  // Logarithmic golden spiral path
+  // Exact logarithmic golden spiral path: r(theta + pi/2) = phi * r(theta)
   const spiralPts: string[] = [];
   const spiralSteps = Math.floor(Math.min(1, progress * 1.1) * 140);
   for (let i = 0; i <= spiralSteps; i++) {
-    const theta = (i / 140) * Math.PI * 5.2;
-    const r = 10 * Math.exp(0.22 * theta);
+    const theta = (i / 140) * Math.PI * 4.9;
+    const r = 3.2 * Math.exp(GOLDEN_SPIRAL_B * theta);
     const px = cx + r * Math.cos(theta + rot);
     const py = cy + r * Math.sin(theta + rot);
     spiralPts.push(`${i === 0 ? "M" : "L"} ${px.toFixed(1)} ${py.toFixed(1)}`);
@@ -445,7 +474,7 @@ const CinemaChapterStage: React.FC<{ chapter: ChapterBundle; globalProgress: num
   const activeWordIdx = activeBeat.words.findIndex((w) => currentSec >= w.start && currentSec <= w.end + 0.25);
   const windowStart = Math.max(0, activeWordIdx >= 0 ? Math.floor(activeWordIdx / 8) * 8 : 0);
   const subtitleSlice = activeBeat.words.slice(windowStart, windowStart + 8);
-  const romanNum = ROMAN[(chapter.index - 1) % ROMAN.length];
+  const romanNum = toRoman(chapter.index);
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#030508" }}>
@@ -470,7 +499,7 @@ const CinemaChapterStage: React.FC<{ chapter: ChapterBundle; globalProgress: num
             filter: "drop-shadow(0 0 28px rgba(56, 189, 248, 0.16))",
           }}
         >
-          <MathVisuals visual={activeBeat.visual} progress={progress} />
+          <MathVisuals visual={activeBeat.visual} progress={progress} language={language} />
         </div>
       )}
 
@@ -620,7 +649,7 @@ export const AksiomaCinema: React.FC<AnthologyBundle> = (props) => {
         <React.Fragment key={ch.id}>
           <Sequence from={ch.startFrame} durationInFrames={ch.cardFrames}>
             <CinemaTitleCard
-              eyebrow={`${ui.chapter} ${ROMAN[(ch.index - 1) % ROMAN.length]} · ${ch.badge}`}
+              eyebrow={`${ui.chapter} ${toRoman(ch.index)} · ${ch.badge}`}
               title={ch.title}
               subtitle={ch.subtitle}
               frame={Math.max(0, frame - ch.startFrame)}

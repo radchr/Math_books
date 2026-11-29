@@ -22,6 +22,8 @@ from math_books.voiceover_qa import require_manifest_quality, timing_snapshot, v
 
 MAX_LONGFORM_DURATION_S = 1200.0  # 20 minutes hard ceiling
 
+SUPPORTED_JS_COMPOSITIONS = frozenset({"AksiomaCinema", "AnthologyVideo"})
+
 SUPPORTED_JS_VISUALS = frozenset(
     {
         "number_line_limit",
@@ -124,6 +126,11 @@ def load_longform(root: Path, key: str) -> tuple[dict[str, Any], list[dict[str, 
     max_dur = float(spec.get("max_duration_s", MAX_LONGFORM_DURATION_S))
     if max_dur <= 0 or max_dur > MAX_LONGFORM_DURATION_S:
         raise ValueError(f"max_duration_s must be in (0, {MAX_LONGFORM_DURATION_S}], got {max_dur}")
+    composition = str(spec.get("composition", "AksiomaCinema"))
+    if composition not in SUPPORTED_JS_COMPOSITIONS:
+        raise ValueError(
+            f"Unsupported composition {composition!r} in {key!r}; expected one of {sorted(SUPPORTED_JS_COMPOSITIONS)}"
+        )
 
     chapters = spec.get("chapters")
     if not isinstance(chapters, list) or not chapters:
@@ -351,12 +358,8 @@ def export_longform_bundle(root: Path, key: str) -> tuple[dict[str, Any], Path, 
     outro_s = float(spec.get("outro_s", 1.5))
     max_duration_s = float(spec.get("max_duration_s", MAX_LONGFORM_DURATION_S))
 
+    # Derive frame boundaries from cumulative seconds so rounding errors never accumulate into A/V drift.
     intro_frames = int(round(intro_s * fps))
-    card_frames = int(round(card_s * fps))
-    beat_gap_frames = int(round(beat_gap_s * fps))
-    gap_frames = int(round(gap_s * fps))
-    outro_frames = int(round(outro_s * fps))
-
     cursor_s = intro_s
     cursor_f = intro_frames
     chapter_bundles: list[dict[str, Any]] = []
@@ -367,18 +370,38 @@ def export_longform_bundle(root: Path, key: str) -> tuple[dict[str, Any], Path, 
     for idx, ch in enumerate(spec["chapters"], start=1):
         cid = ch["id"]
         beats_norm = _chapter_beats(ch, key)
-        yt_lines.append(f"{_format_yt_timestamp(cursor_s)} {idx:02d}. {ch['title']}")
+        ch_start_s = cursor_s
+        ch_start_f = cursor_f
+        yt_lines.append(f"{_format_yt_timestamp(ch_start_s)} {idx:02d}. {ch['title']}")
+
+        card_end_s = ch_start_s + card_s
+        card_end_f = max(ch_start_f, int(round(card_end_s * fps)))
+        ch_card_frames = card_end_f - ch_start_f
+
+        narr_start_s = card_end_s
+        narr_start_f = card_end_f
+        b_cursor_s = narr_start_s
+        b_cursor_f = narr_start_f
 
         beat_bundles: list[dict[str, Any]] = []
-        beat_offset_f = 0
-        beat_offset_s = 0.0
         ch_words: list[dict[str, Any]] = []
 
         for b_idx, beat in enumerate(beats_norm):
             sid = beat["scene_id"]
             clip = by_id[sid]
             b_dur_s = float(clip["duration"])
-            b_frames = int(round(b_dur_s * fps))
+            beat_offset_s = b_cursor_s - narr_start_s
+            beat_offset_f = b_cursor_f - narr_start_f
+
+            b_narr_end_s = b_cursor_s + b_dur_s
+            b_narr_end_f = max(b_cursor_f + 1, int(round(b_narr_end_s * fps)))
+            b_narr_frames = b_narr_end_f - b_cursor_f
+
+            gap_after_s = beat_gap_s if b_idx < len(beats_norm) - 1 else 0.0
+            b_end_s = b_narr_end_s + gap_after_s
+            b_end_f = max(b_narr_end_f, int(round(b_end_s * fps)))
+            b_total_frames = b_end_f - b_cursor_f
+
             raw_words = snap.get(sid, []) if isinstance(snap, dict) else []
             b_words = [
                 {"start": float(w["start"]), "end": float(w["end"]), "word": str(w["word"]).strip()}
@@ -393,8 +416,6 @@ def export_longform_bundle(root: Path, key: str) -> tuple[dict[str, Any], Path, 
                         "word": w["word"],
                     }
                 )
-            gap_after_f = beat_gap_frames if b_idx < len(beats_norm) - 1 else 0
-            gap_after_s = beat_gap_s if b_idx < len(beats_norm) - 1 else 0.0
             beat_bundles.append(
                 {
                     "id": beat["beat_id"],
@@ -404,18 +425,21 @@ def export_longform_bundle(root: Path, key: str) -> tuple[dict[str, Any], Path, 
                     "takeaway": beat["takeaway"],
                     "visual": beat["visual"],
                     "startOffsetFrames": beat_offset_f,
-                    "durationFrames": b_frames + gap_after_f,
-                    "narrationFrames": b_frames,
+                    "durationFrames": b_total_frames,
+                    "narrationFrames": b_narr_frames,
                     "durationSeconds": round(b_dur_s, 3),
                     "words": b_words,
                 }
             )
-            beat_offset_f += b_frames + gap_after_f
-            beat_offset_s += b_dur_s + gap_after_s
+            b_cursor_s = b_end_s
+            b_cursor_f = b_end_f
 
-        narration_frames = beat_offset_f
-        ch_dur_s = beat_offset_s
-        total_ch_frames = card_frames + narration_frames + (gap_frames if idx < len(spec["chapters"]) else 0)
+        narration_frames = b_cursor_f - narr_start_f
+        ch_dur_s = b_cursor_s - narr_start_s
+        ch_gap_s = gap_s if idx < len(spec["chapters"]) else 0.0
+        ch_end_s = b_cursor_s + ch_gap_s
+        ch_end_f = max(b_cursor_f, int(round(ch_end_s * fps)))
+        total_ch_frames = ch_end_f - ch_start_f
         first_beat = beat_bundles[0]
 
         chapter_bundles.append(
@@ -429,8 +453,8 @@ def export_longform_bundle(root: Path, key: str) -> tuple[dict[str, Any], Path, 
                 "formula": first_beat["formula"],
                 "takeaway": first_beat["takeaway"],
                 "visual": first_beat["visual"],
-                "startFrame": cursor_f,
-                "cardFrames": card_frames,
+                "startFrame": ch_start_f,
+                "cardFrames": ch_card_frames,
                 "narrationFrames": narration_frames,
                 "durationFrames": total_ch_frames,
                 "durationSeconds": round(ch_dur_s, 3),
@@ -438,10 +462,12 @@ def export_longform_bundle(root: Path, key: str) -> tuple[dict[str, Any], Path, 
                 "beats": beat_bundles,
             }
         )
-        cursor_s += card_s + ch_dur_s + (gap_s if idx < len(spec["chapters"]) else 0.0)
-        cursor_f += total_ch_frames
+        cursor_s = ch_end_s
+        cursor_f = ch_end_f
 
-    total_frames = cursor_f + outro_frames
+    total_end_s = cursor_s + outro_s
+    total_frames = max(cursor_f, int(round(total_end_s * fps)))
+    outro_frames = total_frames - cursor_f
     total_s = round(total_frames / float(fps), 2)
     if total_s > max_duration_s:
         raise ValueError(
@@ -555,9 +581,12 @@ def _plan_render_segments(bundle: dict[str, Any]) -> list[dict[str, Any]]:
 def _concat_mp4_segments(segment_paths: list[Path], out_mp4: Path) -> None:
     """Losslessly concatenate H.264 MP4 segments via ffmpeg concat demuxer."""
     list_file = out_mp4.parent / "concat_segments.txt"
-    lines = [f"file '{p.resolve().as_posix()}'" for p in segment_paths]
+    lines = [
+        f"file '{p.resolve().as_posix().replace(chr(39), chr(39) + chr(92) + chr(39) + chr(39))}'"
+        for p in segment_paths
+    ]
     list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    subprocess.run(
+    proc = subprocess.run(
         [
             "ffmpeg",
             "-y",
@@ -571,10 +600,11 @@ def _concat_mp4_segments(segment_paths: list[Path], out_mp4: Path) -> None:
             "copy",
             str(out_mp4),
         ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
     )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg concat failed ({proc.returncode}): {proc.stderr.strip()[-600:]}")
 
 
 def _render_remotion_range(
@@ -613,6 +643,19 @@ def _render_remotion_range(
         raise RuntimeError(f"Remotion render did not produce {out_mp4}")
 
 
+def _prune_stale_segments(seg_cache_dir: Path, active_paths: set[Path]) -> int:
+    """Remove obsolete cached segment MP4s no longer referenced by the current build."""
+    removed = 0
+    if not seg_cache_dir.is_dir():
+        return 0
+    resolved_active = {p.resolve() for p in active_paths}
+    for candidate in seg_cache_dir.glob("*.mp4"):
+        if candidate.is_file() and candidate.resolve() not in resolved_active:
+            candidate.unlink(missing_ok=True)
+            removed += 1
+    return removed
+
+
 def build_longform_video(
     root: Path,
     key: str,
@@ -625,8 +668,34 @@ def build_longform_video(
     """Render 16:9 long-form video (up to 20 min) via resumable per-chapter Remotion chunks + audio/music mux."""
     spec, _ = load_longform(root, key)
     lang = spec["language"]
-    bundle, bundle_path, chapters_txt = export_longform_bundle(root, key)
     vdir = root / longform_video_dir(key, lang)
+    with audio_lock(vdir):
+        return _build_longform_video_locked(
+            root,
+            key,
+            spec,
+            lang,
+            vdir,
+            draft=draft,
+            chapter=chapter,
+            concurrency=concurrency,
+            use_segment_cache=use_segment_cache,
+        )
+
+
+def _build_longform_video_locked(
+    root: Path,
+    key: str,
+    spec: dict[str, Any],
+    lang: str,
+    vdir: Path,
+    *,
+    draft: bool = False,
+    chapter: str | None = None,
+    concurrency: int | None = None,
+    use_segment_cache: bool = True,
+) -> dict[str, Any]:
+    bundle, bundle_path, chapters_txt = export_longform_bundle(root, key)
     mpath = vdir / "audio" / "manifest.json"
     renderer_dir = root / "renderer-js"
     if not (renderer_dir / "package.json").is_file():
@@ -722,6 +791,8 @@ def build_longform_video(
             )
             tmp_seg.replace(seg_path)
         rendered_segments.append(seg_path)
+
+    _prune_stale_segments(seg_cache_dir, set(rendered_segments))
 
     with tempfile.TemporaryDirectory(dir=vdir) as tmpdir:
         tmp = Path(tmpdir)

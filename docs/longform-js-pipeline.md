@@ -42,9 +42,9 @@ renderer-js/ (React + SVG + KaTeX)  ->  <id>_16x9.mp4 + <id>_16x9.build.json + p
 - **Python Orchestration:** [`src/math_books/longform.py`](../src/math_books/longform.py)
 - **CLI Entrypoint:** [`src/math_books/cli.py`](../src/math_books/cli.py) (`math-books longform ...`)
 - **JS/TS Renderer:** [`renderer-js/`](../renderer-js/)
-  - `src/AksiomaCinema.tsx` — **default** 16:9 dark-editorial cinema composition (obsidian canvas `#030508`, drifting hairline grid & dust, full-bleed glowing generative SVG math canvases `golden_phyllotaxis`, `fourier_epicycles`, `koch_crystal`, plus seamless support for all `MathVisuals` templates, serif museum titles, borderless glowing KaTeX equations, and minimal Whisper word-synced cinema subtitles).
-  - `src/AnthologyVideo.tsx` — optional card-based 16:9 composition (selectable via `"composition": "AnthologyVideo"` in the JSON spec).
-  - `src/components/MathVisuals.tsx` — animated SVG visual templates (`number_line_limit`, `gabriel_horn`, `hilbert_curve`, `proof_steps`, `compare_bars`, `parabola_hangtime`, `timeline_cards`).
+  - `src/AksiomaCinema.tsx` — **default** 16:9 dark-editorial cinema composition (obsidian canvas `#030508`, drifting hairline grid & dust, full-bleed glowing generative SVG math canvases `golden_phyllotaxis` with exact golden-spiral growth factor $b = \frac{2\ln\varphi}{\pi}$, `fourier_epicycles`, `koch_crystal`, unlimited Roman chapter numerals via `toRoman()`, plus seamless support for all `MathVisuals` templates, serif museum titles, borderless glowing KaTeX equations, and minimal Whisper word-synced cinema subtitles).
+  - `src/AnthologyVideo.tsx` — optional card-based 16:9 composition (selectable via `"composition": "AnthologyVideo"` in the JSON spec; validated against `SUPPORTED_JS_COMPOSITIONS` in `load_longform()`).
+  - `src/components/MathVisuals.tsx` — localized (`uk`/`ru`/`en` via `language` prop and `VISUAL_STRINGS`) animated SVG visual templates (`number_line_limit`, `gabriel_horn`, `hilbert_curve`, `proof_steps`, `compare_bars`, `parabola_hangtime`, `timeline_cards`).
   - `src/components/FormulaBox.tsx` — KaTeX LaTeX formula renderer.
   - `src/Root.tsx` — Remotion composition registration (`AksiomaCinema` and `AnthologyVideo`) with dynamic `calculateMetadata` driven by `bundle.json`.
 - **Pilot Example:** [`content/longform/math_paradoxes_pilot.json`](../content/longform/math_paradoxes_pilot.json) & [`content_reviews/math_paradoxes_pilot.json`](../content_reviews/math_paradoxes_pilot.json)
@@ -102,14 +102,19 @@ renderer-js/ (React + SVG + KaTeX)  ->  <id>_16x9.mp4 + <id>_16x9.build.json + p
 ```
 
 ### Supported `visual.template` Values
-Defined in `SUPPORTED_JS_VISUALS` (`src/math_books/longform.py`) and rendered by `renderer-js/src/components/MathVisuals.tsx`:
-- `number_line_limit` — animated point approaching 1 on the number line with live decimal & gap pills.
-- `gabriel_horn` — 3D-style SVG funnel of revolution (`y = 1/x`, `x >= 1`) with finite volume vs infinite area badges.
-- `hilbert_curve` — animated space-filling Hilbert curve stepping through orders `n = 1..4`.
-- `proof_steps` — progressive step-by-step cards (`visual.params.steps: string[]`).
-- `compare_bars` — animated horizontal comparison bars (`visual.params: { title, bars: [{ label, value, unit?, color? }] }`).
-- `parabola_hangtime` — animated parabolic trajectory highlighting the upper 25% height = 50% hangtime zone (`visual.params.title`).
-- `timeline_cards` — progressive horizontal milestone timeline (`visual.params.items: [{ label, detail }]`).
+Defined in `SUPPORTED_JS_VISUALS` (`src/math_books/longform.py`):
+- **Full-bleed cinema canvases (`AksiomaCinema.tsx`):**
+  - `golden_phyllotaxis` — blooming Vogel phyllotaxis spiral + exact logarithmic golden spiral ($r(\theta+\pi/2)=\varphi\,r(\theta)$).
+  - `fourier_epicycles` — rotating harmonic epicycle chain tracing a glowing curve.
+  - `koch_crystal` — progressive Koch snowflake fractal iterations with glowing vertices.
+- **Localized 16:9 diagram templates (`MathVisuals.tsx`, `uk`/`ru`/`en`):**
+  - `number_line_limit` — animated point approaching 1 on the number line with live decimal & gap pills.
+  - `gabriel_horn` — 3D-style SVG funnel of revolution (`y = 1/x`, `x >= 1`) with finite volume vs infinite area badges.
+  - `hilbert_curve` — animated space-filling Hilbert curve stepping through orders `n = 1..4`.
+  - `proof_steps` — progressive step-by-step cards (`visual.params.steps: string[]`).
+  - `compare_bars` — animated horizontal comparison bars (`visual.params: { title, bars: [{ label, value, unit?, color? }] }`).
+  - `parabola_hangtime` — animated parabolic trajectory highlighting the upper 25% height = 50% hangtime zone (`visual.params.title`).
+  - `timeline_cards` — progressive horizontal milestone timeline (`visual.params.items: [{ label, detail }]`).
 
 ---
 
@@ -146,9 +151,10 @@ The pipeline is engineered to scale reliably up to **20 minutes (`1200 s` / `36,
      ```
    - Each beat is synthesized and ASR-verified as an independent clip (`01_parabola__hook`, `01_parabola__numbers`) with exact Whisper word timestamps, and smoothly swaps visuals/formulas/takeaways inside the chapter.
    - Simple single-`"text"` chapters remain 100% backward-compatible.
-2. **Resumable Per-Chapter Chunked Rendering + Cache (`segments/`):**
-   - `build_longform_video()` partitions the full `[0 .. totalFrames-1]` timeline into contiguous chunks (`00_intro`, each chapter `<chapter_id>`, `99_outro`) and caches each rendered H.264 chunk in `videos/video_<id>/<lang>/segments/` keyed by `(chapter_payload, width, height, fps, renderer_src_sha256)`.
-   - If a 20-minute build is interrupted or you edit 1 chapter out of 12, re-running `math-books longform build <id>` **reuses all unchanged cached chunks** and stitches everything losslessly in `<1s` via `ffmpeg -f concat -c copy`.
+2. **Zero-Drift Cumulative Frame Sync & Resumable Per-Chapter Cache (`segments/`):**
+   - `export_longform_bundle()` derives every chapter and beat boundary from cumulative audio seconds (`round(cumulative_s * fps)`), bounding A/V sync error to **≤ 0.5 frame (~16.7 ms)** across 20-minute multi-beat builds and keeping `youtube_chapters.txt` aligned with rendered frames.
+   - `build_longform_video()` holds a build lock (`audio_lock(vdir)`), partitions `[0 .. totalFrames-1]` into contiguous chunks (`00_intro`, each chapter `<chapter_id>`, `99_outro`), and caches each rendered H.264 chunk in `videos/video_<id>/<lang>/segments/` keyed by `(chapter_payload, composition, width, height, fps, renderer_src_sha256)`.
+   - If a 20-minute build is interrupted or you edit 1 chapter out of 12, re-running `math-books longform build <id>` **reuses all unchanged cached chunks**, prunes obsolete `*.mp4` chunks automatically, and stitches everything losslessly in `<1s` via `ffmpeg -f concat -c copy`.
 3. **Single-Chapter Fast Iteration (`--chapter`):**
    - Render/preview a single chapter in seconds:
      ```bash
@@ -196,7 +202,7 @@ npm run studio
 ## Generated Outputs (`videos/video_<id>/<lang>/`)
 
 - `<id>_16x9.mp4` — final muxed `1920×1080` `30 fps` H.264/AAC video with `+faststart` (or `<id>_draft.mp4` for `--draft`).
-- `<id>_16x9.build.json` — provenance receipt (`engine: "remotion-js"`, `bundle_sha256`, `editorial_dossier_sha256`, `video_sha256`, background music SHA-256 & gain).
+- `<id>_16x9.build.json` — provenance receipt (`engine: "remotion-js-chunked"`, `bundle_sha256`, `editorial_dossier_sha256`, `video_sha256`, segment cache stats, background music SHA-256 & gain).
 - `bundle.json` — verified timeline, chapter metadata, and exact Whisper word timestamps consumed by Remotion.
 - `youtube_chapters.txt` — ready-to-paste YouTube description timestamps (`00:00 ...`, `00:22 ...`).
 - `preview_frames/<chapter_id>_mid.png` — extracted 16:9 keyframes for visual QA.

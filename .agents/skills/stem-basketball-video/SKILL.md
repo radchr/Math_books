@@ -40,7 +40,12 @@ For all new videos (general STEM — math, physics, chemistry, biology — or ST
    - Production build & verify (both modes): `uv run math-books build <topic> --lang <lang>` and `uv run math-books verify <topic> --lang <lang> --frames`.
    - Inspect all extracted multi-point PNGs in `videos/video_<topic>/<lang>/preview_frames/` with `read_file` against the 4-point visual checklist: (1) zero text/formula overlap, (2) zero 9:16 edge clipping, (3) contrast/readability, (4) visual-logic alignment with the narration/captions.
 
-The legacy custom Python-scene recipe below remains available only when a video needs bespoke Manim animations not covered by `visual_blocks`; do not regenerate the seven legacy Russian topics unless explicitly requested.
+The legacy custom Python-scene recipe below remains available only when a video needs bespoke Manim animations not covered by `visual_blocks`; do not regenerate the seven original legacy Russian topics unless explicitly requested.
+
+> [!WARNING]
+> **Anti-Duplication & Supporting-File Rules:**
+> - **Never copy-paste a full Python scene into `*_en_scene.py` / `*_uk_scene.py` for another language.** Prefer declarative `content/lessons/<topic>.json` (preferred) or, if bespoke Manim is strictly required, parameterize a single scene class with a localized `STRINGS[lang]` table.
+> - **Avoid casual edits to `video_ui.py` or `lesson_math.py`:** both files are tracked in `SUPPORTING_FILES` (`content_review.py`), so editing them invalidates existing `content_reviews/*.json` dossiers across topics until re-reviewed.
 
 ---
 
