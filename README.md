@@ -1,209 +1,230 @@
-# Math_books
+<div align="center">
 
-Інструменти та автоматизовані пайплайни для трьох напрямів:
+# 📐 Math_books
 
-1. **Науково-популярні вертикальні відео (`9:16`, `1080×1920`, `30 fps` — основний Manim-пайплайн)** — короткі освітні ролики (YouTube Shorts / TikTok / Reels) із математики, фізики, хімії, біології та баскетбольної аналітики на базі **Manim + TTS / фонова музика + `ffmpeg`**.
-   - **Нові багатомовні уроки (`uk` / `ru` / `en`)** будуються декларативно з банку сценаріїв (`content/bank/` → `content/lessons/`) та модульної бібліотеки візуальних блоків (`visual_blocks/`).
-   - Підтримуються два режими звуку: **`voiceover`** (озвучка + локальна ASR-перевірка) та **`music_only`** (фонова музика з бази `assets/music/` + наекранні титри й схеми).
-   - **7 базових російськомовних сцен** про баскетбол і математику збережено без змін як legacy-пайплайн; ранні тестові збірки заархівовано в [`test_videos/`](test_videos/README.md), а нові продакшн-відео збираються в `videos/video_<topic>/`.
-2. **Довгі 16:9 відео-антології (`1920×1080`, `30 fps`, до 20 хв — альтернативний JS/Remotion-пайплайн)** — широкоформатні YouTube-відео з кількох розділів (multi-beat + чанковий кешований рендер із відновленням), що поєднують **Python-мозок** (`SymPy`-рев'ю, Gemini TTS + локальний `faster-whisper` ASR QA + пословні таймкоди, тиха фонова музика, YouTube-глави) та **JS/TS-рендерер на Remotion** (`renderer-js/`, стиль за замовчуванням **`AksiomaCinema`** — повноекранна генеративна SVG-геометрія на обсидіановому фоні з KaTeX без рамок, опційно картковий `AnthologyVideo`, плюс живий прев'ю `npm run studio`). Детальніше: [`docs/longform-js-pipeline.md`](docs/longform-js-pipeline.md).
-3. **Оцифрування математичних книг** — локальний прототип (`math-books digitize`), який об'єднує HTML/скани з `mathedu.ru` та JSON-розмітку **MinerU**, вирізає ілюстрації й збирає чистий Markdown.
+### Автоматизована студія науково-популярних STEM-відео з верифікацією кожної формули, слова й кадру
 
----
+**Від ідеї та математичної книги — до готових `9:16` Shorts і `16:9` YouTube-есе до 20 хвилин українською, англійською та російською.**
 
-## Ключові можливості
+[![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![Manim](https://img.shields.io/badge/Manim-9%3A16%20Shorts-F59E0B?style=for-the-badge)](src/math_books/localized_lesson_scene.py)
+[![Remotion 4](https://img.shields.io/badge/Remotion%204-16%3A9%20Long--Form-38BDF8?style=for-the-badge&logo=react&logoColor=white)](renderer-js/)
+[![SymPy Gate](https://img.shields.io/badge/SymPy-Verified%20Math-34D399?style=for-the-badge)](src/math_books/sympy_checks.py)
+[![Faster-Whisper](https://img.shields.io/badge/Faster--Whisper-ASR%20QA-A855F7?style=for-the-badge)](src/math_books/voiceover_qa.py)
+[![Languages](https://img.shields.io/badge/Langs-UK%20%7C%20EN%20%7C%20RU-1E293B?style=for-the-badge)](docs/three-language-videos.md)
 
-- **Банк сценаріїв (`content/bank/`):** Git-версіоновані ідеї та чернетки уроків із тегами, доменами, першоджерелами та перебудовуваним SQLite-індексом пошуку (`.cache/bank.sqlite`). Промоція в урок однією командою (`math-books bank promote`).
-- **Модульні візуальні блоки (`src/math_books/visual_blocks/`):** перевикористовувані 9:16-компоненти (`text_card`, `hook_choice`, `compare_bars`, `step_chain`, `challenge_card`, `image_stage`, `equation_morph` на базі `TransformMatchingTex` із `formula_colors`, `probability_area` у стилі 3b1b `SampleSpace`, а також доменний пак `packs/basketball/`) і теми оформлення (`neutral_dark`, `science_lab`, `basketball_dark`).
-- **Озвучка (`voiceover`) + локальний контроль якості:**
-  - За замовчуванням для всіх мов (`uk`, `ru`, `en`) використовується **Gemini TTS**.
-  - Для української мови (`--lang uk`) при недоступності Gemini автоматично вмикається резервний ланцюжок: **StyleTTS2 → локальний Piper → Edge TTS** (із фіксацією єдиного голосу на весь ролик і нормалізацією до 24 kHz mono PCM WAV).
-  - Кожен кліп автоматично перевіряється локальним **`faster-whisper`** (`voiceover_qa.py`) на збіг чисел, заперечень, термінів, відсутність дублів і промпт-витоків + проходить акустичний скринінг (`audio_quality.py`).
-- **Режим без голосу (`music_only`) і перевикористовувана музична база (`assets/music/`):**
-  - Короткі 20–45-секундні ролики з наекранними титрами, формулами й схемами (`image_stage`) та фоновою музикою.
-  - Команда `math-books music` керує каталогом треків: локальна процедурна генерація (`procedural`), опційні AI-бекенди (`lyria`, `musicgen`, `ace_step`) та імпорт готових CC0 / royalty-free треків через `ffmpeg`.
-- **Обов'язковий науково-педагогічний гейт (`content_review.py`):**
-  - Жоден ролик — **ні `voiceover`, ні `music_only`** — не може перейти до озвучки чи рендеру без схваленого досьє в `content_reviews/<lang>/<topic>.json`.
-  - Перевіряються точні обчислення (`CHECK_REGISTRY`, включно з безпечними AST-перевіреними `SymPy`-чекерами `sympy_identity`, `sympy_solve`, `sympy_formula_eval` із явними припущеннями домену), межі моделі (`limitations`), відповідність цитат (`script_quote`) і прив'язка схвалення до хешу поточної версії сценарію.
+[Чому Math_books](#-чому-math_books) •
+[Два рушії](#-два-продакшн-рушії) •
+[Архітектура](#-як-працює-пайплайн) •
+[Швидкий старт](#-швидкий-старт) •
+[CLI-команди](#-повний-довідник-cli) •
+[Документація](#-документація)
+
+</div>
 
 ---
 
-## Встановлення та налаштування
+## ✨ Чому Math_books?
 
-```bash
-uv sync
-cp .env.example .env
-# Додайте GEMINI_API_KEY у .env для Gemini TTS (та опційної генерації музики Lyria).
-# Ніколи не комітьте .env і не публікуйте ключі.
+Більшість генераторів навчального відео зупиняються на «красивій картинці», ігноруючи помилки в математиці, обірвані наголоси, перекриття тексту та дрейф звуку. **Math_books** побудований як **інженерний продакшн-конвеєр із жорсткими гейтами якості**:
+
+| 🛡️ Нуль наукового «слопу» | 🎙️ Студійний контроль голосу | 🎬 Кінематографічний рендер |
+| :--- | :--- | :--- |
+| Жоден ролик — **ні з голосом, ні `music_only`** — не пройде до рендеру без схваленого досьє, точних `SymPy`-доведень і явних меж моделі. | **Gemini TTS** (+ автоматичний український fallback `StyleTTS2 → Piper → Edge TTS`) і локальний **`faster-whisper`** перевіряють кожне число, заперечення й термін. | **Manim `9:16`** із програмним контролем меж/перетинів кадру та **Remotion `16:9` (`AksiomaCinema`)** із точністю A/V-синхронізації **≤ 0.5 кадру** на 20 хв. |
+
+---
+
+## 🚀 Два продакшн-рушії
+
+Обирайте формат під платформу — обидва рушії працюють на єдиному Python-ядрі (`SymPy` + `TTS` + `ASR QA` + `SHA-256 provenance`):
+
+| Характеристика | 📱 Вертикальні Shorts (`9:16`) | 🎥 Довгі YouTube-есе (`16:9`) |
+| :--- | :--- | :--- |
+| **Призначення** | TikTok / YouTube Shorts / Reels (`20–70 с`) | Багатороздільні антології та розбори (`1–20 хв`) |
+| **Роздільність** | `1080×1920`, `30 fps` (драфт `540×960`) | `1920×1080`, `30 fps` (драфт `960×540`) |
+| **Рендерер** | **Manim** (`visual_blocks` + `LaTeX`) | **Remotion 4** (React + TypeScript + SVG + KaTeX) |
+| **Візуальний стиль** | `neutral_dark`, `science_lab`, `basketball_dark` | **`AksiomaCinema`** (обсидіановий dark-editorial + генеративна SVG-математика) або картковий `AnthologyVideo` |
+| **Звук** | `voiceover` (TTS + ASR) або `music_only` (музика + титри) | `voiceover` + пословні субтитри + тиха фонова музика + `youtube_chapters.txt` |
+| **Ітерація** | `--draft` + авто-контроль меж і перетинів | `--chapter <id> --draft`, кеш чанків `segments/` + живий браузерний `npm run studio` |
+| **Специфікація** | `content/bank/` → `content/lessons/<topic>.json` | `content/longform/<id>.json` |
+
+> 📚 **Бонус-модуль — Оцифрування книг (`math-books digitize`):** локальний пайплайн збірки чистого Markdown із вирізаними ілюстраціями на основі сканів/HTML (`mathedu.ru`) та JSON-розмітки **MinerU**.
+
+---
+
+## 🧠 Як працює пайплайн
+
+```mermaid
+flowchart LR
+    A["📝 Сценарій<br/>content/bank · lessons · longform"] --> B["🔬 SymPy & Editorial Gate<br/>content_review.py"]
+    B --> C["🎙️ TTS / Музична база<br/>Gemini · UK Chain · assets/music"]
+    C --> D["🎧 Локальний ASR & Acoustic QA<br/>faster-whisper + таймкоди"]
+    D --> E["🎬 Рендер відео<br/>Manim 9:16 або Remotion 16:9"]
+    E --> F["📦 Mux + Provenance + QA<br/>FFmpeg · .build.json · preview_frames"]
 ```
 
-**Системні вимоги:** Python `>= 3.13`, `uv`, `ffmpeg`, `ffprobe` та `pdflatex` (для формул Manim `MathTex`).
+### Ключові технологічні переваги
+
+- **🧩 Декларативний банк сценаріїв і модульні блоки (`9:16`):** зберігайте ідеї в `content/bank/` із миттєвим SQLite-пошуком, промотуйте в тримовний урок (`math-books bank promote`) і збирайте сцени з готових блоків: `equation_morph` (`TransformMatchingTex`), `probability_area` (3b1b `SampleSpace`), `physics_split`, `portrait_card`, `image_stage`, `compare_bars`, `step_chain`, `packs/basketball/`.
+- **🎨 Банки медіа-активів (`assets/images/` і `assets/music/`):** вбудований Pillow-препроцесинг портретів і спрайтів (`portrait_circle`, `book_cutout`, `invert_chalk`) та каталог фонових треків (`procedural`, `lyria`, `musicgen`, `ace_step`, імпорт CC0) із SHA-256 трекінгом ліцензій.
+- **🎞️ Масштабування 16:9 до 20 хвилин без збоїв:** multi-beat розділи (по 15–30 с на біт), кумулятивна синхронізація кадрів без накопичення дрейфу, заблокований чанковий кеш `segments/` із автоматичним очищенням застарілих фрагментів і локалізацією всіх SVG-діаграм на `uk`/`ru`/`en`.
+- **🔒 Криптографічний ланцюжок довіри (`provenance`):** незмінні аудіокліпи (`audio/clips/`), per-topic блокування, `.render.json` і `.build.json` із SHA-256 хешами всіх вхідних файлів. Жоден прапорець (`--force`, `--skip-render`) не здатен обійти наукове рев'ю.
 
 ---
 
-## Використання CLI (`math-books`)
+## ⚡ Швидкий старт
 
-### 1. Огляд проєкту та банк сценаріїв
+**Системні вимоги:** Python `>= 3.13`, [`uv`](https://docs.astral.sh/uv/), `ffmpeg`/`ffprobe`, `pdflatex` (для Manim) та Node.js `>= 20` (для 16:9 Remotion).
 
 ```bash
-# Швидкий read-only список усіх тем і статусів рев'ю/медіа
-uv run math-books list
+# 1. Встановлення Python-залежностей
+uv sync
+cp .env.example .env
+# Додайте GEMINI_API_KEY у .env (ніколи не комітьте .env!)
 
-# Пошук і перегляд ідей у банку сценаріїв
+# 2. (Опційно) Налаштування 16:9 Remotion-рендерера
+cd renderer-js && npm ci && npx tsc --noEmit && cd ..
+
+# 3. Перевірка стану всіх тем (суворо read-only)
+uv run math-books list
+```
+
+### Збірка першого 9:16 Shorts за 3 кроки
+
+```bash
+uv run math-books review perelman_echo_distance --lang uk       # 1. Перевірка SymPy-досьє
+uv run math-books build perelman_echo_distance --lang uk --draft # 2. Швидкий драфт 540×960
+uv run math-books build perelman_echo_distance --lang uk        # 3. Фінальний 1080×1920 MP4
+```
+
+### Збірка 16:9 YouTube-антології (`AksiomaCinema`)
+
+```bash
+uv run math-books longform review math_paradoxes_pilot          # 1. SymPy-рев'ю
+uv run math-books longform tts math_paradoxes_pilot             # 2. Озвучка + ASR + таймкоди
+uv run math-books longform build math_paradoxes_pilot --draft   # 3. Драфт 960×540 (або без --draft для 1080p)
+```
+
+---
+
+## 🛠️ Повний довідник CLI
+
+<details>
+<summary><b>📱 9:16 Shorts: банк сценаріїв, рев'ю, озвучка, музика, зображення та білд</b></summary>
+
+```bash
+# Банк сценаріїв (content/bank/ -> content/lessons/)
 uv run math-books bank list
 uv run math-books bank search --domain physics --tag acoustics
 uv run math-books bank show perelman_echo_distance
-
-# Промоція сценарію з банку в декларативний тримовний урок (content/lessons/<topic>.json)
 uv run math-books bank promote perelman_echo_distance
-```
 
-### 2. Науково-педагогічне рев'ю (обов'язково перед виробництвом)
-
-```bash
-# Створити шаблон досьє для нового уроку (не перезаписує існуючий файл)
+# Обов'язкове науково-педагогічне рев'ю
 uv run math-books review hack_a_shaq_math --lang uk --init
-
-# Перевірити досьє (має повернути ok: true)
 uv run math-books review hack_a_shaq_math --lang uk
-
-# Перевірити всі теми одразу
 uv run math-books review all
-```
 
-### 3. Озвучка (`voiceover`) або музична база (`music_only`)
-
-```bash
-# Режим voiceover: Gemini TTS за замовчуванням (для --lang uk є авто-fallback на uk-ланцюжок)
+# Озвучка (Gemini TTS + авто-fallback для uk) або примусовий uk-ланцюжок
 uv run math-books tts hack_a_shaq_math --lang uk --trim-edges
-
-# Примусово використати український fallback-ланцюжок (StyleTTS2 -> Piper -> Edge TTS)
 uv run math-books tts hack_a_shaq_math --lang uk --provider uk --uk-profile tyshyn --trim-edges
-
-# Явна перевірка аудіо та локальних ASR-квитанцій
 uv run math-books verify-audio hack_a_shaq_math --lang uk
 
-# Режим music_only: перегляд, генерація або імпорт фонової музики в assets/music/
+# Музична база (assets/music/) та банк зображень (assets/images/)
 uv run math-books music list
 uv run math-books music generate my_beat --backend procedural --style energetic --bpm 124 --duration 32
 uv run math-books music import /path/to/track.mp3 --id upbeat_cc0 --license "CC0-1.0" --source "https://..."
-```
+uv run math-books image list
 
-### 4. Збірка та верифікація відео
-
-```bash
-# Швидкий драфт-рендер 540×960 для перевірки верстки та прев'ю-кадрів (не перезаписує продакшн MP4)
-uv run math-books build perelman_echo_distance --lang uk --draft
-
-# Зібрати фінальне 1080×1920 відео (рендер тихого Manim + аудіодоріжка / музична підкладка + mux + перевірка)
+# Рендер, муксинг і повна верифікація з прев'ю-кадрами
+uv run math-books build hack_a_shaq_math --lang uk --draft
 uv run math-books build hack_a_shaq_math --lang uk
-uv run math-books build perelman_echo_distance --lang uk
-
-# Повна верифікація потоків, тривалості, provenance та витяг багатоточкових прев'ю-кадрів (preview_frames/)
 uv run math-books verify hack_a_shaq_math --lang uk --frames
-uv run math-books verify perelman_echo_distance --lang uk --frames
 ```
 
-### 5. Альтернативний 16:9 JS/Remotion-пайплайн (`longform`)
+</details>
+
+<details>
+<summary><b>🎥 16:9 Long-Form Anthologies (Remotion JS / AksiomaCinema)</b></summary>
 
 ```bash
-# Список 16:9 антологій (content/longform/*.json)
+# Каталог антологій і SymPy-рев'ю
 uv run math-books longform list
+uv run math-books longform review <id> --init
+uv run math-books longform review <id>
 
-# SymPy-рев'ю (обов'язково перед TTS та рендером)
-uv run math-books longform review math_paradoxes_pilot --init
-uv run math-books longform review math_paradoxes_pilot
+# Озвучка розділів + локальна перевірка Whisper + експорт bundle.json і youtube_chapters.txt
+uv run math-books longform tts <id>
+uv run math-books longform verify-audio <id>
+uv run math-books longform bundle <id>
 
-# Озвучка + локальна ASR-перевірка + пословні таймкоди
-uv run math-books longform tts math_paradoxes_pilot
-uv run math-books longform verify-audio math_paradoxes_pilot
+# Швидка ітерація одного розділу, 540p драфт або повний 1080p білд (до 20 хв)
+uv run math-books longform build <id> --chapter 01_zero_nine --draft
+uv run math-books longform build <id> --draft
+uv run math-books longform build <id> --concurrency 4
 
-# Швидкий 540p draft або фінальний 1920×1080 рендер + YouTube-глави
-uv run math-books longform build math_paradoxes_pilot --draft
-uv run math-books longform build math_paradoxes_pilot
-
-# Інтерактивний live-прев'ю у браузері (Remotion Studio)
+# Інтерактивний live-прев'ю у браузері
 cd renderer-js && npm run studio
 ```
 
-### 6. Оцифрування книг (`digitize`)
+</details>
+
+<details>
+<summary><b>📚 Оцифрування книг (digitize) та CI-перевірки</b></summary>
 
 ```bash
-# Збірка Markdown + вирізані рисунки з локальних HTML (mathedu.ru) та MinerU JSON
+# Збірка Markdown + вирізані ілюстрації з mathedu.ru HTML і MinerU JSON
 uv run math-books digitize --pages 13-16
-
-# Вибір окремої сторінки без порушення нумерації вхідного MinerU JSON
 uv run math-books digitize --pages 14 --source-pages 13-16 --out-dir /tmp/page-14
+
+# Повний набір перевірок якості (Python ruff/ty + TypeScript tsc + unittest/hypothesis)
+just check      # ruff format/check + ty check + renderer-js tsc --noEmit
+just check-js   # тільки TypeScript перевірка renderer-js
+just test       # усі юніт-, регресійні та property-based тести
+just ci         # повний CI локально
 ```
 
----
-
-## Надійність, синхронізація та контроль походження
-
-- **Незмінні аудіокліпи та кеш:** нові WAV-файли зберігаються в `videos/video_<topic>/<lang>/audio/clips/` із хешем тексту, голосу, моделі та вмісту файлу. Старі версії не перезаписуються; провалена генерація не ламає попередній `manifest.json`.
-- **Атомарність і блокування:** `tts`, `build` і `verify` беруть per-topic lock, щоб паралельні процеси не пошкодили артефакти.
-- **Контроль кадру `9:16`, перетинів та таймінгу:** `VerticalShortScene._pad()` вимірює реальний час рендерера (блокує перевищення тривалості сцени) й автоматично перевіряє межі кадру (`|x| <= 4.35`, `y ∈ [-6.15, +7.45]`), а `LocalizedLessonScene` додатково запускає програмну перевірку перетинів `require_no_mobject_overlaps()`.
-- **Анімації та синхронізація появ:** декларативні уроки використовують каскадну появу `LaggedStart`, живі анімації (`TransformMatchingTex`, `Write`, `GrowFromEdge`, `FadeIn`) та явні `cues` ([`cue_timeline.py`](src/math_books/cue_timeline.py)) із діями `"reveal" | "indicate" | "circumscribe"` — за словами диктора (`voiceover`) або за секундами (`music_only`).
-- **Повний ланцюжок довіри (`provenance`):** `.render.json` і `.build.json` зв'язують хеші коду/уроку, аудіо й фінального `.mp4`. `--skip-render` спрацює лише за повного збігу вхідних даних. `math-books list` є суворо read-only і не сертифікує медіа — остаточним доказом готовності є `verify --frames` та візуальна інспекція кадрів.
-- **Рев'ю неможливо обійти:** ані `--force`, ані `--skip-render`, ані кеш аудіо не пропускають `content_review.py`. Схвалення не переноситься між мовами.
+</details>
 
 ---
 
-## Розробка та CI
-
-```bash
-# Повний набір перевірок якості (або `just ci`)
-uv run ruff format --check src tests
-uv run ruff check src tests
-uv run ty check
-uv run python -m unittest discover -s tests -v
-uv lock --check
-```
-
-Pre-commit хуки (`.pre-commit-config.yaml`) та GitHub Actions (`.github/workflows/ci.yml`) автоматично перевіряють форматування, лінтинг (`ruff`), типи (`ty`) та всі тести (`unittest` + `hypothesis`).
-
----
-
-## Структура проєкту
+## 🗂️ Структура проєкту
 
 ```text
-src/math_books/
-├── cli.py                       # Єдиний CLI `math-books`
-├── content_bank.py              # Банк сценаріїв + SQLite-індекс пошуку
-├── content_review.py            # Науково-педагогічний гейт і CHECK_REGISTRY
-├── sympy_checks.py              # Безпечні символьні SymPy-перевірки (identity, solve, eval)
-├── lessons.py                   # Декларативні тримовні уроки (voiceover / music_only)
-├── localized_lesson_scene.py    # Універсальний Manim-рендерер модульних уроків
-├── cue_timeline.py              # Таймлайни підказок (word cues / timed cues)
-├── visual_blocks/               # Перевикористовувані 9:16 блоки, теми, ui_strings.json
-├── music_tracks.py              # Музична база (procedural / AI / import) та music bed
-├── tts_engine.py                # Gemini TTS + український fallback + кешування
-├── uk_tts_providers.py          # StyleTTS2 -> Piper -> Edge TTS + voice_profiles.toml
-├── voiceover_qa.py              # Локальна ASR-перевірка (faster-whisper) та acoustic QA
-├── video_builder.py             # Рендер Manim, збірка WAV, ffmpeg mux, verify, frames
-├── video_ui.py                  # Базова 9:16 сцена VerticalShortScene та UI-компоненти
-├── build_sample_md.py           # Прототип оцифрування книг (mathedu + MinerU -> Markdown)
-└── *_scene.py / generate_*      # 7 legacy-сцен про баскетбол і математику
-
-content/
-├── bank/                        # Банк ідей і чернеток сценаріїв (*.json)
-└── lessons/                     # Декларативні багатомовні уроки (*.json)
-
-content_reviews/                 # Версіоновані досьє наукового й педагогічного рев'ю
-assets/
-├── music/                       # База фонових треків (manifest.json + CC0 WAV)
-└── diagrams/                    # SVG/PNG-схеми для блоку image_stage
-
-.agents/skills/                  # Скіли для агентів (композиція, anti-slop аудит, продакшн)
+Math_books/
+├── src/math_books/
+│   ├── cli.py                       # Єдиний CLI `math-books`
+│   ├── longform.py                  # 16:9 оркестратор (SymPy, zero-drift bundle, чанковий кеш)
+│   ├── content_review.py            # Науково-педагогічний гейт і CHECK_REGISTRY
+│   ├── sympy_checks.py              # Безпечні AST-перевірені SymPy-чекери
+│   ├── content_bank.py              # Банк сценаріїв + SQLite-індекс пошуку
+│   ├── lessons.py                   # Декларативні тримовні уроки (voiceover / music_only)
+│   ├── localized_lesson_scene.py    # Універсальний 9:16 Manim-рендерер із контролем перетинів
+│   ├── visual_blocks/               # Модульні 9:16 блоки, теми, ui_strings.json
+│   ├── tts_engine.py                # Gemini TTS + uk-fallback (StyleTTS2 -> Piper -> Edge)
+│   ├── voiceover_qa.py              # Локальна ASR-перевірка (faster-whisper) та acoustic QA
+│   ├── music_tracks.py              # Музична база (procedural / AI / import) + audio mixing
+│   ├── image_assets.py              # Банк зображень із Pillow-пресетами та SHA-256 provenance
+│   ├── video_builder.py             # Manim-рендер, WAV-конкатенація, ffmpeg mux, verify
+│   └── build_sample_md.py           # Прототип оцифрування книг (mathedu + MinerU -> Markdown)
+├── renderer-js/                     # Remotion 4 (AksiomaCinema.tsx, AnthologyVideo.tsx, MathVisuals.tsx)
+├── content/
+│   ├── bank/                        # Банк ідей і чернеток (*.json)
+│   ├── lessons/                     # Декларативні тримовні 9:16 уроки (*.json)
+│   └── longform/                    # Специфікації 16:9 відео-антологій (*.json)
+├── content_reviews/                 # Версіоновані досьє наукового й педагогічного рев'ю
+├── assets/                          # Перевикористовувані треки (music/), зображення (images/), схеми
+├── tests/                           # unittest + hypothesis + layout-stress тести
+└── .agents/skills/                  # AI-скіли для композиції, anti-slop аудиту та продакшну
 ```
 
 ---
 
-## Документація
+## 📚 Документація
 
-- [Тримовні декларативні уроки (`uk` / `ru` / `en`)](docs/three-language-videos.md)
-- [Процедура наукового та педагогічного рев'ю](docs/scenario-review.md)
-- [Наукові припущення та перевірені приклади](docs/content-review.md)
-- [Надійність пайплайну та статус артефактів](docs/review-hardening.md)
-- [Специфікація модульних блоків і банку сценаріїв](docs/superpowers/specs/2026-11-25-modular-visual-blocks-and-bank-design.md)
-- [Архів тестових відео (`test_videos/`)](test_videos/README.md)
+- 🎥 [Альтернативний 16:9 JS/Remotion-пайплайн (`AksiomaCinema`, до 20 хв)](docs/longform-js-pipeline.md)
+- 🌍 [Тримовні декларативні 9:16 уроки (`uk` / `ru` / `en`)](docs/three-language-videos.md)
+- 🖼️ [Банк зображень, спрайти та Pillow-пресети (`assets/images/`)](docs/image-assets.md)
+- 🔬 [Процедура наукового та педагогічного рев'ю](docs/scenario-review.md)
+- 📐 [Наукові припущення та перевірені приклади](docs/content-review.md)
+- 🛡️ [Надійність пайплайну, provenance та статус артефактів](docs/review-hardening.md)
+- 📦 [Архів ранніх тестових збірок (`test_videos/`)](test_videos/README.md)
