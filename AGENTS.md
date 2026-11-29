@@ -56,6 +56,7 @@ This workspace contains tools and pipelines for:
   - `longform-js-video/SKILL.md` — End-to-end runbook for the alternative 16:9 long-form anthology pipeline (Python SymPy/TTS/ASR Brain + Remotion JS/TS Renderer)
   - `feynman-manim-composer/SKILL.md` — Feynman/Bruner dual-column storyboard composer (Voiceover/Captions ⟷ Manim 9:16 + `visual_blocks`) before coding
   - `anti-slop-review/SKILL.md` — Scientific and pedagogical anti-slop audit protocol before recording `content_reviews/<lang>/<topic>.json` approval
+  - `blender-3d-assets/SKILL.md` — Hybrid Blender 3D B-roll clip (EEVEE) & thumbnail (Cycles) generator via headless `bpy` scripts and optional live `blender` MCP server
 
 ## Critical Project Conventions
 

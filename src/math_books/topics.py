@@ -171,6 +171,27 @@ VIDEO_TOPICS: dict[str, VideoTopic] = {
         bg_music_track="calm_science",
         bg_music_gain_db=-16.0,
     ),
+    "genetic_shooter": VideoTopic(
+        key="genetic_shooter",
+        video_dir="videos/video_genetic_shooter",
+        scene_file="src/math_books/genetic_shooter_scene.py",
+        scene_class="GeneticShooterBasketball",
+        output_name="genetic_shooter_basketball.mp4",
+        tts_module="math_books.generate_genetic_shooter_tts",
+        bg_music_track="calm_science",
+        bg_music_gain_db=-16.0,
+    ),
+    "genetic_shooter_en": VideoTopic(
+        key="genetic_shooter_en",
+        video_dir="videos/video_genetic_shooter_en",
+        scene_file="src/math_books/genetic_shooter_scene.py",
+        scene_class="GeneticShooterEnBasketball",
+        output_name="genetic_shooter_en_basketball.mp4",
+        tts_module="math_books.generate_genetic_shooter_en_tts",
+        language="en",
+        bg_music_track="calm_science",
+        bg_music_gain_db=-16.0,
+    ),
 }
 
 
