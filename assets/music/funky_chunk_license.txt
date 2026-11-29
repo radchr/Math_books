@@ -1,0 +1,5 @@
+"Funky Chunk" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500054
+Changes: excerpt from 00:16.696, loudness normalization, mono conversion, trimming and fades.

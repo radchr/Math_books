@@ -1,0 +1,535 @@
+{
+  "schema_version": 1,
+  "id": "underdog_variance",
+  "status": "produced",
+  "domain": "basketball",
+  "theme": "basketball_dark",
+  "audience": {
+    "min_age": 12,
+    "max_age": 99
+  },
+  "tags": [
+    "basketball",
+    "probability",
+    "variance",
+    "nba",
+    "voiceover"
+  ],
+  "title": {
+    "ru": "Мажешь чаще — побеждаешь чаще?",
+    "uk": "Частіше мажеш — частіше перемагаєш?",
+    "en": "Miss more, win more?"
+  },
+  "summary": "A real NBA cold streak opens an exact independent-shot contest: equal mean points, different win probabilities. Russian voiceover with quiet instrumental music.",
+  "core_concept": {
+    "model": "Six independent attempts. 2 points at 3/4 versus 3 points at 1/2. Both expected scores 9; strict victory over fixed 10: 729/4096 versus 11/32.",
+    "templates_used": [
+      "basketball_risk"
+    ]
+  },
+  "sources": [
+    {
+      "url": "https://www.nba.com/warriors/gameday/20180528/recap",
+      "locator": "THREE-POINTERS section: 27 consecutive missed threes between 6:43 Q2 and 7:02 Q4."
+    },
+    {
+      "url": "https://arxiv.org/abs/1111.0693",
+      "locator": "Sections II and IV.1; equations 1–3. Our numerical example is independently constructed."
+    }
+  ],
+  "lesson_draft": {
+    "schema_version": 1,
+    "topic": "underdog_variance",
+    "domain": "basketball",
+    "theme": "basketball_dark",
+    "audio_mode": "voiceover",
+    "bg_music_track": "energetic_stem",
+    "bg_music_gain_db": -26.0,
+    "scenes": [
+      {
+        "id": "01_hook",
+        "visual": {
+          "template": "basketball_risk",
+          "params": {
+            "mode": "nba_streak"
+          }
+        },
+        "translations": {
+          "uk": {
+            "title": "27 ПРОМАХІВ З-ЗА ДУГИ",
+            "body": "Поспіль · Х’юстон · 2018 · матч №7",
+            "text": "Двадцять сім промахів поспіль з-за дуги! Х’юстон, вирішальний матч плей-оф, дві тисячі вісімнадцятий рік. Отже, триочкові — погана ідея? Не поспішай: менш точний кидок іноді підвищує шанс перемоги.",
+            "labels": {
+              "a": "Двоочкові",
+              "b": "Триочкові",
+              "footer": "Один матч ще не визначає найкращу стратегію.",
+              "axis": "Очки за серію",
+              "probability": "Імовірність",
+              "threshold": "Суперник: 10",
+              "question": "Триочкові — погана ідея?",
+              "misses": "ПРОМАХІВ ПОСПІЛЬ",
+              "tie": "МАКСИМУМ — НІЧИЯ",
+              "win": "ДЛЯ ПЕРЕМОГИ",
+              "mean": "Середнє",
+              "hits": "влучань",
+              "chance": "Шанс перемоги"
+            }
+          },
+          "ru": {
+            "title": "27 ПРОМАХОВ ИЗ-ЗА ДУГИ",
+            "body": "Подряд · Хьюстон · 2018 · матч №7",
+            "text": "Двадцать семь промахов подряд из-за дуги! Такое было в решающем матче. Думаешь, надо бросать ближе? Не всегда. Сейчас покажу, как риск помогает победить.",
+            "labels": {
+              "a": "Двухочковые",
+              "b": "Трёхочковые",
+              "footer": "Один матч ещё не определяет лучшую стратегию.",
+              "axis": "Очки за серию",
+              "probability": "Вероятность",
+              "threshold": "Соперник: 10",
+              "question": "Трёхочковые — плохая идея?",
+              "misses": "ПРОМАХОВ ПОДРЯД",
+              "tie": "МАКСИМУМ — НИЧЬЯ",
+              "win": "ДЛЯ ПОБЕДЫ",
+              "mean": "Среднее",
+              "hits": "попаданий",
+              "chance": "Шанс победы"
+            }
+          },
+          "en": {
+            "title": "27 THREE-POINT MISSES",
+            "body": "Consecutive · Houston · 2018 · Game 7",
+            "text": "Twenty-seven consecutive three-point misses! Houston, the deciding playoff game, twenty eighteen. Does that mean three-pointers are a bad idea? Not so fast: a less accurate shot can sometimes improve your chance of winning.",
+            "labels": {
+              "a": "Two-pointers",
+              "b": "Three-pointers",
+              "footer": "One game does not establish the best strategy.",
+              "axis": "Points per series",
+              "probability": "Probability",
+              "threshold": "Opponent: 10",
+              "question": "Are three-pointers a bad idea?",
+              "misses": "CONSECUTIVE MISSES",
+              "tie": "AT BEST — A TIE",
+              "win": "TO WIN",
+              "mean": "Mean",
+              "hits": "hits",
+              "chance": "Win probability"
+            }
+          }
+        },
+        "cues": [
+          {
+            "id": "panel_b_reveal",
+            "target": "panel_b",
+            "anchor": "start",
+            "occurrence": 1,
+            "phrases": {
+              "ru": "Думаешь",
+              "uk": "Отже",
+              "en": "Does that mean"
+            }
+          }
+        ]
+      },
+      {
+        "id": "02_setup",
+        "visual": {
+          "template": "basketball_risk",
+          "params": {
+            "mode": "setup"
+          }
+        },
+        "translations": {
+          "uk": {
+            "title": "РАХУНОК 0 : 10 · У ТЕБЕ 6 КИДКІВ",
+            "body": "Навчальний конкурс. Суперник уже завершив.",
+            "text": "Перевірмо в конкурсі. Суперник завершив: десять очок. У тебе шість незалежних кидків із постійною точністю. Перший план: двоочкові, сімдесят п’ять відсотків. Другий: триочкові, п’ятдесят відсотків.",
+            "labels": {
+              "a": "Двоочкові",
+              "b": "Триочкові",
+              "footer": "Незалежні кидки. Точність постійна.",
+              "axis": "Очки за серію",
+              "probability": "Імовірність",
+              "threshold": "Суперник: 10",
+              "question": "Триочкові — погана ідея?",
+              "misses": "ПРОМАХІВ ПОСПІЛЬ",
+              "tie": "МАКСИМУМ — НІЧИЯ",
+              "win": "ДЛЯ ПЕРЕМОГИ",
+              "mean": "Середнє",
+              "hits": "влучань",
+              "chance": "Шанс перемоги"
+            }
+          },
+          "ru": {
+            "title": "СЧЁТ 0 : 10 · У ТЕБЯ 6 БРОСКОВ",
+            "body": "Учебный конкурс. Соперник уже закончил.",
+            "text": "Проверим в конкурсе. Соперник закончил: десять очков. У тебя шесть независимых бросков с постоянной точностью. Первый план: по два очка с точностью семьдесят пять процентов. Второй: по три очка с точностью пятьдесят процентов.",
+            "labels": {
+              "a": "Двухочковые",
+              "b": "Трёхочковые",
+              "footer": "Независимые броски. Точность постоянна.",
+              "axis": "Очки за серию",
+              "probability": "Вероятность",
+              "threshold": "Соперник: 10",
+              "question": "Трёхочковые — плохая идея?",
+              "misses": "ПРОМАХОВ ПОДРЯД",
+              "tie": "МАКСИМУМ — НИЧЬЯ",
+              "win": "ДЛЯ ПОБЕДЫ",
+              "mean": "Среднее",
+              "hits": "попаданий",
+              "chance": "Шанс победы"
+            }
+          },
+          "en": {
+            "title": "SCORE 0 : 10 · YOU HAVE 6 SHOTS",
+            "body": "A teaching contest. The opponent is finished.",
+            "text": "Let us test a contest. Your opponent finished with ten points. You have six independent shots with constant accuracy. First plan: two-pointers at seventy-five percent. Second: three-pointers at fifty percent.",
+            "labels": {
+              "a": "Two-pointers",
+              "b": "Three-pointers",
+              "footer": "Independent shots. Constant accuracy.",
+              "axis": "Points per series",
+              "probability": "Probability",
+              "threshold": "Opponent: 10",
+              "question": "Are three-pointers a bad idea?",
+              "misses": "CONSECUTIVE MISSES",
+              "tie": "AT BEST — A TIE",
+              "win": "TO WIN",
+              "mean": "Mean",
+              "hits": "hits",
+              "chance": "Win probability"
+            }
+          }
+        },
+        "cues": [
+          {
+            "id": "panel_a_reveal",
+            "target": "panel_a",
+            "anchor": "start",
+            "occurrence": 1,
+            "phrases": {
+              "ru": "Первый план",
+              "uk": "Перший план",
+              "en": "First plan"
+            }
+          },
+          {
+            "id": "panel_b_reveal",
+            "target": "panel_b",
+            "anchor": "start",
+            "occurrence": 1,
+            "phrases": {
+              "ru": "Второй",
+              "uk": "Другий",
+              "en": "Second"
+            }
+          }
+        ]
+      },
+      {
+        "id": "03_twist",
+        "visual": {
+          "template": "basketball_risk",
+          "params": {
+            "mode": "outcomes"
+          }
+        },
+        "translations": {
+          "uk": {
+            "title": "СЕРЕДНЄ ОДНАКОВЕ: 9 = 9",
+            "body": "Для перемоги потрібно більше 10 очок.",
+            "text": "Обидва плани дають у середньому дев’ять очок. Але для перемоги двоочковими потрібні всі шість влучань. Триочковими вистачить чотирьох: навіть два промахи залишають перемогу!",
+            "labels": {
+              "a": "Двоочкові",
+              "b": "Триочкові",
+              "footer": "6 із 6 проти 4 із 6 → по 12 очок",
+              "axis": "Очки за серію",
+              "probability": "Імовірність",
+              "threshold": "Суперник: 10",
+              "question": "Триочкові — погана ідея?",
+              "misses": "ПРОМАХІВ ПОСПІЛЬ",
+              "tie": "МАКСИМУМ — НІЧИЯ",
+              "win": "ДЛЯ ПЕРЕМОГИ",
+              "mean": "Середнє",
+              "hits": "влучань",
+              "chance": "Шанс перемоги"
+            }
+          },
+          "ru": {
+            "title": "СРЕДНЕЕ ОДИНАКОВОЕ: 9 = 9",
+            "body": "Для победы нужно больше 10 очков.",
+            "text": "Оба плана дают в среднем девять очков. Но для победы бросками за два очка нужны все шесть попаданий. Бросками за три хватит четырёх: даже два промаха оставляют победу!",
+            "labels": {
+              "a": "Двухочковые",
+              "b": "Трёхочковые",
+              "footer": "6 из 6 против 4 из 6 → по 12 очков",
+              "axis": "Очки за серию",
+              "probability": "Вероятность",
+              "threshold": "Соперник: 10",
+              "question": "Трёхочковые — плохая идея?",
+              "misses": "ПРОМАХОВ ПОДРЯД",
+              "tie": "МАКСИМУМ — НИЧЬЯ",
+              "win": "ДЛЯ ПОБЕДЫ",
+              "mean": "Среднее",
+              "hits": "попаданий",
+              "chance": "Шанс победы"
+            }
+          },
+          "en": {
+            "title": "SAME AVERAGE: 9 = 9",
+            "body": "You need more than 10 points to win.",
+            "text": "Both plans average nine points. But winning with two-pointers requires all six shots to go in. With three-pointers, four hits are enough: even two misses still leave a win!",
+            "labels": {
+              "a": "Two-pointers",
+              "b": "Three-pointers",
+              "footer": "6 of 6 versus 4 of 6 → 12 points each",
+              "axis": "Points per series",
+              "probability": "Probability",
+              "threshold": "Opponent: 10",
+              "question": "Are three-pointers a bad idea?",
+              "misses": "CONSECUTIVE MISSES",
+              "tie": "AT BEST — A TIE",
+              "win": "TO WIN",
+              "mean": "Mean",
+              "hits": "hits",
+              "chance": "Win probability"
+            }
+          }
+        },
+        "cues": [
+          {
+            "id": "panel_a_reveal",
+            "target": "panel_a",
+            "anchor": "start",
+            "occurrence": 1,
+            "phrases": {
+              "ru": "бросками за два очка",
+              "uk": "двоочковими",
+              "en": "two-pointers"
+            }
+          },
+          {
+            "id": "panel_b_reveal",
+            "target": "panel_b",
+            "anchor": "start",
+            "occurrence": 1,
+            "phrases": {
+              "ru": "Бросками за три",
+              "uk": "Триочковими",
+              "en": "three-pointers"
+            }
+          }
+        ]
+      },
+      {
+        "id": "04_proof",
+        "visual": {
+          "template": "basketball_risk",
+          "params": {
+            "mode": "distribution"
+          }
+        },
+        "translations": {
+          "uk": {
+            "title": "МЕНША ТОЧНІСТЬ — БІЛЬШИЙ ШАНС?",
+            "body": "Висота стовпчика = імовірність результату.",
+            "text": "Поглянь на можливі результати серії. Зелені стовпчики — перемоги. Перший план виграє приблизно у вісімнадцяти відсотках випадків. Другий — у тридцяти чотирьох. Розкид більший: можна сильніше провалитися, зате частіше обігнати суперника. Це модель, не універсальна тактика.",
+            "labels": {
+              "a": "Двоочкові",
+              "b": "Триочкові",
+              "footer": "Червона лінія: 10 очок. Зелене: більше 10.",
+              "axis": "Очки за серію",
+              "probability": "Імовірність",
+              "threshold": "Суперник: 10",
+              "question": "Триочкові — погана ідея?",
+              "misses": "ПРОМАХІВ ПОСПІЛЬ",
+              "tie": "МАКСИМУМ — НІЧИЯ",
+              "win": "ДЛЯ ПЕРЕМОГИ",
+              "mean": "Середнє",
+              "hits": "влучань",
+              "chance": "Шанс перемоги"
+            }
+          },
+          "ru": {
+            "title": "МЕНЬШЕ ТОЧНОСТЬ — БОЛЬШЕ ШАНС?",
+            "body": "Высота столбика = вероятность результата.",
+            "text": "Смотри на возможные результаты серии. Зелёные столбики — победы. Первый план выигрывает примерно в восемнадцати процентах случаев. Второй — в тридцати четырёх. Разброс больше: можно сильнее провалиться, зато чаще обогнать соперника. Это учебная модель. Настоящий матч устроен сложнее.",
+            "labels": {
+              "a": "Двухочковые",
+              "b": "Трёхочковые",
+              "footer": "Красная линия: 10 очков. Зелёное: больше 10.",
+              "axis": "Очки за серию",
+              "probability": "Вероятность",
+              "threshold": "Соперник: 10",
+              "question": "Трёхочковые — плохая идея?",
+              "misses": "ПРОМАХОВ ПОДРЯД",
+              "tie": "МАКСИМУМ — НИЧЬЯ",
+              "win": "ДЛЯ ПОБЕДЫ",
+              "mean": "Среднее",
+              "hits": "попаданий",
+              "chance": "Шанс победы"
+            }
+          },
+          "en": {
+            "title": "LOWER ACCURACY — BETTER CHANCE?",
+            "body": "Bar height = probability of that result.",
+            "text": "Look at the possible series results. Green bars are wins. The first plan wins in about eighteen percent of cases. The second, in thirty-four percent. The spread is wider: you can fail harder, but also beat your opponent more often. This is a model, not universal tactics.",
+            "labels": {
+              "a": "Two-pointers",
+              "b": "Three-pointers",
+              "footer": "Red line: 10 points. Green: more than 10.",
+              "axis": "Points per series",
+              "probability": "Probability",
+              "threshold": "Opponent: 10",
+              "question": "Are three-pointers a bad idea?",
+              "misses": "CONSECUTIVE MISSES",
+              "tie": "AT BEST — A TIE",
+              "win": "TO WIN",
+              "mean": "Mean",
+              "hits": "hits",
+              "chance": "Win probability"
+            }
+          }
+        },
+        "cues": [
+          {
+            "id": "panel_b_reveal",
+            "target": "panel_b",
+            "anchor": "start",
+            "occurrence": 1,
+            "phrases": {
+              "ru": "Второй",
+              "uk": "Другий",
+              "en": "The second"
+            }
+          }
+        ]
+      },
+      {
+        "id": "05_challenge",
+        "visual": {
+          "template": "basketball_risk",
+          "params": {
+            "mode": "challenge"
+          }
+        },
+        "translations": {
+          "uk": {
+            "title": "А ЯКЩО В СУПЕРНИКА 12?",
+            "body": "Ті самі 6 кидків. Як перемогти?",
+            "text": "А якщо суперник набрав дванадцять? Як іще можна перемогти? Двоочкові дадуть максимум нічию. Потрібні триочкові: хоча б п’ять влучань із шести. Середні очки та шанс перемоги — різні речі!",
+            "labels": {
+              "a": "Двоочкові",
+              "b": "Триочкові",
+              "footer": "Середні очки ≠ шанс перемоги",
+              "axis": "Очки за серію",
+              "probability": "Імовірність",
+              "threshold": "Суперник: 10",
+              "question": "Триочкові — погана ідея?",
+              "misses": "ПРОМАХІВ ПОСПІЛЬ",
+              "tie": "МАКСИМУМ — НІЧИЯ",
+              "win": "ДЛЯ ПЕРЕМОГИ",
+              "mean": "Середнє",
+              "hits": "влучань",
+              "chance": "Шанс перемоги"
+            }
+          },
+          "ru": {
+            "title": "А ЕСЛИ У СОПЕРНИКА 12?",
+            "body": "Те же 6 бросков. Как победить?",
+            "text": "А если соперник набрал двенадцать? Как ещё можно победить? По два очка получишь максимум ничью. Нужны броски за три: хотя бы пять попаданий из шести. Средние очки и шанс победы — разные вещи!",
+            "labels": {
+              "a": "Двухочковые",
+              "b": "Трёхочковые",
+              "footer": "Средние очки ≠ шанс победы",
+              "axis": "Очки за серию",
+              "probability": "Вероятность",
+              "threshold": "Соперник: 10",
+              "question": "Трёхочковые — плохая идея?",
+              "misses": "ПРОМАХОВ ПОДРЯД",
+              "tie": "МАКСИМУМ — НИЧЬЯ",
+              "win": "ДЛЯ ПОБЕДЫ",
+              "mean": "Среднее",
+              "hits": "попаданий",
+              "chance": "Шанс победы"
+            }
+          },
+          "en": {
+            "title": "WHAT IF YOUR OPPONENT HAS 12?",
+            "body": "The same 6 shots. How can you win?",
+            "text": "What if your opponent scored twelve? How can you still win? Two-pointers can only give you a tie. You need three-pointers: at least five hits out of six. Average points and winning probability are different things!",
+            "labels": {
+              "a": "Two-pointers",
+              "b": "Three-pointers",
+              "footer": "Average points ≠ winning probability",
+              "axis": "Points per series",
+              "probability": "Probability",
+              "threshold": "Opponent: 10",
+              "question": "Are three-pointers a bad idea?",
+              "misses": "CONSECUTIVE MISSES",
+              "tie": "AT BEST — A TIE",
+              "win": "TO WIN",
+              "mean": "Mean",
+              "hits": "hits",
+              "chance": "Win probability"
+            }
+          }
+        },
+        "cues": [
+          {
+            "id": "panel_a_reveal",
+            "target": "panel_a",
+            "anchor": "start",
+            "occurrence": 1,
+            "phrases": {
+              "ru": "По два очка",
+              "uk": "Двоочкові",
+              "en": "Two-pointers"
+            }
+          },
+          {
+            "id": "panel_b_reveal",
+            "target": "panel_b",
+            "anchor": "start",
+            "occurrence": 1,
+            "phrases": {
+              "ru": "Нужны броски за три",
+              "uk": "Потрібні триочкові",
+              "en": "You need three-pointers"
+            }
+          },
+          {
+            "id": "footer_reveal",
+            "target": "footer",
+            "anchor": "start",
+            "occurrence": 1,
+            "phrases": {
+              "ru": "Средние очки",
+              "uk": "Середні очки",
+              "en": "Average points"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "promoted_lesson": {
+    "topic": "underdog_variance",
+    "path": "content/lessons/underdog_variance.json",
+    "promoted_at": "2026-11-29"
+  },
+  "production": {
+    "language": "ru",
+    "video": "videos/video_underdog_variance/ru/underdog_variance.mp4",
+    "duration_s": 69.5,
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "verification": "MATH_BOOKS_ASR_MODEL_RU=small math-books verify --lang ru --frames: ok=true; exact nine cue frames verified",
+    "visual_qa": "AI inspected all19 production and19 draft start/post-cue/final frames; bounds, overlap, contrast and visual logic pass.",
+    "music_track": "energetic_stem",
+    "music_gain_db": -26.0,
+    "qa_report": "videos/video_underdog_variance/ru/production_qa.json"
+  }
+}

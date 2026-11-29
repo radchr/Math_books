@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "topic": "voronoi_court",
+  "script_sha256": "47e039e986799e85e81d2c0f3974499ac043317dd8683563fcf2c05195b7d707",
+  "scene_file": "src/math_books/voronoi_court_scene.py",
+  "scene_sha256": "3ff512d47383a202d666380f25e0713436de25c29315546042c77cb18d7ad775",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": 12,
+    "learning_objective": "Understand how perpendicular bisectors partition a 2D plane into a Euclidean Voronoi diagram (nearest-neighbor zones), why stepping closer compresses an opponent's Voronoi cell, and why a Voronoi vertex equidistant from three defenders marks a locally optimal open passing pocket.",
+    "prerequisites": [
+      "Distance between two points on a 2D plane",
+      "Midpoint of a line segment and perpendicular lines (90 degrees)",
+      "Basic area of a polygon"
+    ],
+    "assumptions": [
+      "Half-court modeled as a 15 m x 14 m flat rectangle (210 m^2) with 10 player positions",
+      "Equal-speed isotropic motion from rest (reachable disk r = v * t), so nearest Euclidean distance determines first arrival",
+      "Three defenders at (-3, 2), (3, 2), and (0, -2) define a finite circumcenter (Voronoi vertex) at (0, 9/8) with circumradius 25/8 m"
+    ],
+    "limitations": [
+      "Real basketball players have different sprint speeds, reaction times, facing directions, and momentum/inertia, which warp static Euclidean Voronoi cells into velocity-weighted pitch/court-control surfaces",
+      "Passing lanes also depend on ball flight speed, defender wingspan/reach, and shooting angles — not just floor distance"
+    ],
+    "challenge": "Ask whether the offensive player's Voronoi zone grows or shrinks when a defender takes a step forward toward them; pause before confirming that it shrinks and highlighting the junction of defenders' zones as the passing pocket.",
+    "expected_learning": "The learner connects 7th-grade perpendicular bisectors directly to Voronoi tessellations, sees dynamically how defensive closeouts shrink offensive space, and identifies Voronoi vertices as equidistant open pockets."
+  },
+  "sources": [
+    {
+      "id": "de-berg-voronoi",
+      "kind": "textbook",
+      "title": "Mark de Berg, Otfried Cheong, Marc van Kreveld, Mark Overmars — Computational Geometry: Algorithms and Applications (3rd ed., Springer)",
+      "url": "https://link.springer.com/book/10.1007/978-3-540-77974-2",
+      "locator": "Chapter 7 (Voronoi Diagrams): definition via half-plane intersections of perpendicular bisectors, empty-circle property of Voronoi vertices."
+    },
+    {
+      "id": "cervone-nba-spatial",
+      "kind": "primary",
+      "title": "Daniel Cervone, Alex D'Amour, Luke Bornn, Kirk Goldsberry — A Multiresolution Stochastic Process Model for Predicting Basketball Possession Outcomes (JASA / MIT Sloan Sports Analytics)",
+      "url": "https://www.sloansportsconference.com/research-papers/pointwise-predicting-points-and-valuing-decisions-in-real-time-with-nba-optical-tracking-data",
+      "locator": "Spatial court-control modeling and Voronoi-based floor spacing extensions in NBA optical tracking analytics."
+    }
+  ],
+  "math_checks": [
+    {
+      "id": "bisector_equidistance",
+      "kind": "sympy_identity",
+      "lhs": "(0 - (-3))**2 + (y - 0)**2",
+      "rhs": "(0 - 3)**2 + (y - 0)**2",
+      "symbols": {
+        "y": {
+          "real": true
+        }
+      }
+    },
+    {
+      "id": "circumcenter_y_coord",
+      "kind": "sympy_solve",
+      "lhs": "(y + 2)**2",
+      "rhs": "9 + (y - 2)**2",
+      "variable": "y",
+      "expected_solutions": [
+        "9/8"
+      ]
+    },
+    {
+      "id": "circumradius_value",
+      "kind": "sympy_formula_eval",
+      "formula": "sqrt(3**2 + (2 - y)**2)",
+      "values": {
+        "y": "9/8"
+      },
+      "expected": "25/8"
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Introduce the 10-player top-down basketball court as 10 coordinate points on a 2D plane.",
+      "claims": [
+        {
+          "statement": "Spatial analytics models the 10 players on a basketball half-court as 2D coordinate points to analyze open space geometrically.",
+          "script_quote": "Почему лучшие игроки видят скрытые пасы на площадке? Они смотрят на паркет глазами геометрии!",
+          "kind": "model",
+          "source_ids": [
+            "cervone-nba-spatial"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Motivates geometric spatial analysis using 10 player coordinates on the court."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_bisector",
+      "teaching_role": "Introduce the perpendicular bisector between two players as the exact boundary of equal distance.",
+      "claims": [
+        {
+          "statement": "Every point on the perpendicular bisector between two players is equidistant from both, splitting the plane into two nearest-neighbor half-planes.",
+          "script_quote": "Между тобой и защитником всегда проходит невидимая граница — серединный перпендикуляр. Всё, что ближе к тебе — твоя территория. Всё, что ближе к нему — зона риска.",
+          "kind": "mathematical",
+          "source_ids": [
+            "de-berg-voronoi"
+          ],
+          "math_check_ids": [
+            "bisector_equidistance"
+          ],
+          "reasoning": "SymPy identity verifies (0 - (-3))^2 + y^2 == (0 - 3)^2 + y^2 for all real y on the perpendicular bisector x = 0."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_waves",
+      "teaching_role": "Visualize equal-speed expansion from all 10 players via concentric disks r = v * t.",
+      "claims": [
+        {
+          "statement": "Under an equal-speed isotropic model from rest, all 10 players expand outward as equal-radius circles r = v * t.",
+          "script_quote": "А теперь представь, что все десять игроков стартуют одновременно во все стороны с одинаковой скоростью. От каждой точки бегут растущие круги.",
+          "kind": "model",
+          "source_ids": [
+            "de-berg-voronoi"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Explicitly states the equal-speed simultaneous-start assumption behind Euclidean Voronoi wavefronts."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_voronoi",
+      "teaching_role": "Form the Voronoi tessellation where equal-speed wavefronts collide and state the equal-speed condition.",
+      "claims": [
+        {
+          "statement": "The collision boundaries of equal-speed wavefronts form a Voronoi diagram where each polygon is the nearest-neighbor zone under equal speed.",
+          "script_quote": "Там, где круги сталкиваются, возникают ровные границы — и паркет превращается в цветную карту зон! При равной скорости каждая ячейка — это территория, до которой игрок доберётся раньше всех.",
+          "kind": "mathematical",
+          "source_ids": [
+            "de-berg-voronoi"
+          ],
+          "math_check_ids": [
+            "bisector_equidistance"
+          ],
+          "reasoning": "Exact half-plane intersection of perpendicular bisectors; explicitly qualified by 'при равной скорости'."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_press",
+      "teaching_role": "Show dynamic Voronoi polygon deformation as a defender steps forward toward the ball handler.",
+      "claims": [
+        {
+          "statement": "Stepping the on-ball defender forward from (0, 0.4) to (0, -3.4) shifts the perpendicular bisector toward the ball handler and reduces their Voronoi cell area from 31.2 m^2 to 21.25 m^2 (~31.9%, nearly a third).",
+          "script_quote": "Защитник сделал всего два шага вперёд — и его красная фигура съела почти треть твоего пространства! Вот почему плотная защита забирает свободу ещё до контакта.",
+          "kind": "mathematical",
+          "source_ids": [
+            "de-berg-voronoi",
+            "cervone-nba-spatial"
+          ],
+          "math_check_ids": [
+            "bisector_equidistance"
+          ],
+          "reasoning": "Exact clipped Voronoi polygon shoelace areas verify a 31.9% area reduction (~1/3) directly computed in press_area_summary()."
+        }
+      ]
+    },
+    {
+      "scene_id": "06_vertex",
+      "teaching_role": "Reveal the Voronoi vertex (circumcenter of three defenders) as an equidistant open passing pocket.",
+      "claims": [
+        {
+          "statement": "A Voronoi vertex shared by three defenders at (-3, 2), (3, 2), and (0, -2) lies at their circumcenter (0, 9/8), equidistant at radius 25/8 m from all three defenders.",
+          "script_quote": "Где искать спасение? На стыке трёх чужих ячеек! Эта точка находится на равном расстоянии от всех трёх защитников — отдавай пас прямо в этот свободный карман!",
+          "kind": "mathematical",
+          "source_ids": [
+            "de-berg-voronoi"
+          ],
+          "math_check_ids": [
+            "circumcenter_y_coord",
+            "circumradius_value"
+          ],
+          "reasoning": "SymPy solves y = 9/8 and evaluates R = 25/8 = 3.125 m, confirming exact equidistance (empty-circle property)."
+        }
+      ]
+    },
+    {
+      "scene_id": "07_finale",
+      "teaching_role": "State real-game velocity/inertia limitations and run a quick transfer challenge.",
+      "claims": [
+        {
+          "statement": "Real basketball spacing also depends on player speed and inertia, while in the geometric model a defender stepping closer strictly shrinks the ball handler's Voronoi zone.",
+          "script_quote": "Помни: в реальной игре важны ещё скорость и инерция. Быстрая проверка: если защитник шагнул к тебе, твоя зона растёт или сжимается? Пауза! Конечно, сжимается — ищи границу чужих зон и атакуй свободное пространство!",
+          "kind": "model",
+          "source_ids": [
+            "de-berg-voronoi",
+            "cervone-nba-spatial"
+          ],
+          "math_check_ids": [
+            "bisector_equidistance"
+          ],
+          "reasoning": "Honestly communicates model boundaries (speed and inertia) and reinforces the core geometric intuition via a transfer question."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "55858792e9a8b225a86449290aeb49236de9fa91a2d4689f7549ad28be2e5eda",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "All geometric claims match Euclidean Voronoi definitions (de Berg et al.) and spatial basketball tracking models (Cervone et al.)."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "SymPy verifies perpendicular bisector equidistance, exact circumcenter y = 9/8, and circumradius 25/8; shoelace areas verify 31.9% area reduction during press."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Equal-speed isotropic motion assumption is explicitly spoken in Scenes 3-4, and real-game speed/inertia limitations are stated in Scene 7 and limitations."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "Removed ungrounded 'guaranteed first to ball' phrasing and grounded press area drop directly in computed Voronoi polygon areas."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "55858792e9a8b225a86449290aeb49236de9fa91a2d4689f7549ad28be2e5eda",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "Builds cleanly from 7th-grade distance, midpoint, and perpendicular bisector concepts appropriate for age 12."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Progresses from 2-player bisector to 10-player expanding waves, Voronoi tessellation, dynamic press compression, Voronoi vertex pass, and transfer check."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "7 crisp visual phases (~7-10s each) with minimal coordinate labels, plain Russian narration, and clear spatial contiguity in 9:16."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "Scene 7 tests whether the viewer understands how defender movement compresses offensive Voronoi area before revealing the answer synced to speech."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "topic": "ape_index_en",
+  "language": "en",
+  "script_sha256": "7d6eb83cf5e7356fd41ae71b05f01a27c36a2cbf438a44291ee2a96a45f34e0d",
+  "scene_file": "src/math_books/ape_index_en_scene.py",
+  "scene_sha256": "03d74d1e3b5a69182c5906eed1bab557600bbf0943f9b9f6d3254cbfefff474b",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": 12,
+    "learning_objective": "Apply square-cube scaling laws to basketball defense: show that +10% linear reach increases 2D passing-lane semicircle area by +21% (1.1^2 = 1.21) and 3D defensive hemisphere air volume by +33.1% (1.1^3 = 1.331), and connect this to measuring Ape Index (Wingspan - Height) at home.",
+    "prerequisites": [
+      "Exponents (squares and cubes of decimals like 1.1^2 and 1.1^3)",
+      "Basic area of a semicircle and volume of a 3D hemisphere"
+    ],
+    "assumptions": [
+      "Victor Wembanyama official NBA measurements: 7'4\" height, 8'0\" wingspan (+8 in Ape Index)",
+      "Static geometric reach modeled as a 2D semicircle (area proportional to r^2) and 3D hemisphere above the floor (volume proportional to r^3)"
+    ],
+    "limitations": [
+      "Long arms never replace foot speed, reaction time, and defensive positioning in real games",
+      "Human reach is not a perfectly symmetric rigid hemisphere at all shoulder angles"
+    ],
+    "challenge": "Ask how much 3D defensive reach volume grows for +20% longer reach (factor 1.2); pause before revealing 1.2^3 = 1.728 (+72.8%, nearly +73%).",
+    "expected_learning": "The learner distinguishes 1D (+10%), 2D (+21%), and 3D (+33%) scaling, computes 1.2^3 = 1.728, and tests their own Ape Index at home."
+  },
+  "sources": [
+    {
+      "id": "flockhart-worksheet-35",
+      "kind": "textbook",
+      "title": "Dan Flockhart — Fantasy Basketball and Mathematics (Jossey-Bass / Wiley)",
+      "url": "https://www.wiley.com/en-us/Fantasy+Basketball+and+Mathematics%3A+A+Resource+Guide+for+Teachers+and+Parents-p-9780787994440",
+      "locator": "Worksheet 35: measuring student height vs arm wingspan ratio (Ape Index) and geometric proportion."
+    },
+    {
+      "id": "nba-wemby-profile",
+      "kind": "primary",
+      "title": "NBA Official Player Bio — Victor Wembanyama",
+      "url": "https://www.nba.com/player/1641705/victor-wembanyama",
+      "locator": "Listed height 7'4\" and widely reported 8'0\" wingspan (+8 in Ape Index)."
+    }
+  ],
+  "math_checks": [
+    {
+      "id": "area_scale_10pct",
+      "kind": "sympy_formula_eval",
+      "formula": "(k**2 - 1) * 100",
+      "values": {
+        "k": "11/10"
+      },
+      "expected": "21"
+    },
+    {
+      "id": "volume_scale_10pct",
+      "kind": "sympy_formula_eval",
+      "formula": "(k**3 - 1) * 100",
+      "values": {
+        "k": "11/10"
+      },
+      "expected": "331/10"
+    },
+    {
+      "id": "volume_scale_20pct_challenge",
+      "kind": "sympy_formula_eval",
+      "formula": "k**3",
+      "values": {
+        "k": "6/5"
+      },
+      "expected": "216/125"
+    },
+    {
+      "id": "hemisphere_cube_scaling",
+      "kind": "sympy_identity",
+      "lhs": "((2/3) * pi * (k * r)**3) / ((2/3) * pi * r**3)",
+      "rhs": "k**3",
+      "symbols": {
+        "k": {
+          "positive": true
+        },
+        "r": {
+          "positive": true
+        }
+      }
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Introduce Wembanyama's 7'4\" height vs 8'0\" wingspan and pose the +10% reach paradox.",
+      "claims": [
+        {
+          "statement": "Wembanyama's 7'4\" height and 8'0\" wingspan show how a modest +10% linear reach increase creates an outsized defensive advantage.",
+          "script_quote": "The tallest star in basketball stands seven feet four inches tall, yet his wingspan stretches an unreal eight feet across! Adding ten percent to arm length sounds small.",
+          "kind": "model",
+          "source_ids": [
+            "nba-wemby-profile",
+            "flockhart-worksheet-35"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Hooks the viewer with official NBA measurements."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_square_law",
+      "teaching_role": "Show 2D passing-lane semicircle area scaling as r^2: +10% reach gives +21% area.",
+      "claims": [
+        {
+          "statement": "2D passing-lane semicircle area scales as r^2, so +10% reach increases area by 1.1^2 = 1.21 (+21%).",
+          "script_quote": "your flat reach forms a semicircle whose area grows with the square of your radius. Add ten percent to your reach, and your defensive shield jumps twenty one percent!",
+          "kind": "mathematical",
+          "source_ids": [
+            "flockhart-worksheet-35"
+          ],
+          "math_check_ids": [
+            "area_scale_10pct"
+          ],
+          "reasoning": "SymPy verifies (1.1^2 - 1)*100 = 21%."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_cube_law",
+      "teaching_role": "Show 3D hemisphere reach volume scaling as r^3: +10% reach gives +33.1% (~33%) volume.",
+      "claims": [
+        {
+          "statement": "3D defensive dome volume scales as r^3, so 1.1^3 = 1.331 (+33.1%, ~33% more air space).",
+          "script_quote": "Your zone above the floor forms a dome whose volume grows with the cube of your radius. Just ten percent longer arms give you thirty three percent more space!",
+          "kind": "mathematical",
+          "source_ids": [
+            "flockhart-worksheet-35"
+          ],
+          "math_check_ids": [
+            "volume_scale_10pct",
+            "hemisphere_cube_scaling"
+          ],
+          "reasoning": "SymPy verifies hemisphere volume ratio equals k^3 and (1.1^3 - 1)*100 = 33.1%."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_home_test",
+      "teaching_role": "State honest foot-speed/timing limits and give the Ape Index home measurement test.",
+      "claims": [
+        {
+          "statement": "Quick feet and timing remain essential in real games; measuring wingspan minus height at home reveals one's Ape Index.",
+          "script_quote": "Remember the limit of this model: long arms never replace quick feet and sharp timing. Now test yourself like a pro scout: measure your height and fingertip wingspan at home.",
+          "kind": "model",
+          "source_ids": [
+            "flockhart-worksheet-35",
+            "nba-wemby-profile"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Honest boundary + Flockhart Worksheet 35 home experiment."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_challenge",
+      "teaching_role": "Transfer challenge: +20% reach (factor 1.2) yields 1.2^3 = 1.728 (~+73% 3D volume).",
+      "claims": [
+        {
+          "statement": "A +20% reach increase (k = 1.2) multiplies 3D reach volume by 1.2^3 = 1.728 (+72.8%, nearly +73%).",
+          "script_quote": "Answer: nearly seventy three percent — cubing that twenty percent turns a small edge into giant coverage!",
+          "kind": "mathematical",
+          "source_ids": [
+            "flockhart-worksheet-35"
+          ],
+          "math_check_ids": [
+            "volume_scale_20pct_challenge"
+          ],
+          "reasoning": "SymPy verifies (6/5)^3 = 216/125 = 1.728."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "c6f47674a01243a7a54f65df533cdcc3e099a3bb88afe5d933d5b9a1e38080ac",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "NBA Wembanyama 7'4\"/8'0\" measurements and Flockhart Worksheet 35 Ape Index activity are accurately cited."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "All 4 SymPy checks pass: +21% (1.1^2), +33.1% (1.1^3), 1.728 (1.2^3), and hemisphere volume ratio identity k^3."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Explicitly uses a 3D hemisphere dome above the floor and states foot-speed/timing limitations."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "Frames geometric scaling honestly without claiming long arms replace foot speed."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "c6f47674a01243a7a54f65df533cdcc3e099a3bb88afe5d933d5b9a1e38080ac",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "Builds intuitively from 1D (+10%) to 2D (+21%) and 3D (+33%) scaling for age 12+."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Connects Wembanyama's 8-foot wingspan to square-cube scaling, a home tape-measure check, and a 1.2^3 transfer challenge."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "Clean English narration paired with animated semicircle and 3D dome expansion."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "Scene 5 asks for the +20% reach volume gain with a pause synced to 'answer' before revealing 1.2^3 = 1.728 (+73%)."
+        }
+      }
+    }
+  }
+}

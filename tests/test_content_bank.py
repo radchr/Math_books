@@ -34,7 +34,8 @@ class TestContentBank(unittest.TestCase):
         self.assertEqual([e["id"] for e in physics_entries], ["perelman_echo_distance"])
 
         bar_drafts = query_bank(root, status="draft", template="compare_bars")
-        self.assertEqual([e["id"] for e in bar_drafts], ["basketball_three_vs_chain_draft"])
+        self.assertIn("basketball_three_vs_chain_draft", [e["id"] for e in bar_drafts])
+        self.assertTrue(all(e["status"] == "draft" and "compare_bars" in e["templates"] for e in bar_drafts))
 
     def test_promote_exports_lesson_and_keeps_reusable_bank_record(self):
         src_root = project_root()

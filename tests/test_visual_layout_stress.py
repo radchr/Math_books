@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import tempfile
 import unittest
@@ -141,6 +142,56 @@ class VisualLayoutStressTests(unittest.TestCase):
                     "params": {"image": "assets/diagrams/echo_wave.svg", "caption_label": "cap"},
                 },
             },
+            "portrait_card": {
+                "title": "Історія однієї з найвідоміших формул у математиці",
+                "body": "",
+                "formula": r"e^{i\pi} + 1 = 0",
+                "labels": {
+                    "name": "Леонард Ейлер",
+                    "meta": "1707–1783 • Швейцарський математик і фізик",
+                    "quote": "Поєднав п'ять фундаментальних констант математики в одній компактній тотожності.",
+                },
+                "visual": {
+                    "template": "portrait_card",
+                    "params": {
+                        "image": "assets/diagrams/echo_wave.svg",
+                        "name_label": "name",
+                        "meta_label": "meta",
+                        "quote_label": "quote",
+                        "frame": "circle",
+                        "border_role": "secondary",
+                    },
+                },
+            },
+            "physics_split": {
+                "title": "Синхронний спліт: Земля, Марс і Місяць при v0 = 10 м/с",
+                "body": "",
+                "formula": r"h_{\max} = \frac{v_0^2}{2g}",
+                "labels": {
+                    "st": "Максимальна висота м'яча без опору повітря",
+                    "gr": "Графік висоти y(t) = v0·t − ½g·t²",
+                    "cap": "Менше g дає вищу і довшу параболу",
+                    "earth": "Земля",
+                    "mars": "Марс",
+                    "moon": "Місяць",
+                },
+                "visual": {
+                    "template": "physics_split",
+                    "params": {
+                        "mode": "gravity_compare",
+                        "v0": "10",
+                        "use_basketball": True,
+                        "stage_label": "st",
+                        "graph_label": "gr",
+                        "caption_label": "cap",
+                        "series": [
+                            {"label": "earth", "g": "9.8", "color": "primary"},
+                            {"label": "mars", "g": "3.72", "color": "secondary"},
+                            {"label": "moon", "g": "1.62", "color": "positive"},
+                        ],
+                    },
+                },
+            },
             "basketball.half_court_diagram": {
                 "title": "Геометрія пасу та триочкового кидка",
                 "body": "Позиції гравців на половині майданчика з напрямками передачі.",
@@ -226,6 +277,13 @@ class VisualLayoutStressTests(unittest.TestCase):
                     "params": {"score": "98 : 101", "clock": "0:08"},
                 },
             },
+        }
+        risk = json.loads((Path(__file__).resolve().parents[1] / "content/lessons/underdog_variance.json").read_text())[
+            "scenes"
+        ][3]
+        stress_cases["basketball_risk"] = {
+            **risk["translations"]["uk"],
+            "visual": risk["visual"],
         }
         registered = set(list_visual_blocks())
         self.assertEqual(registered, set(stress_cases), "Every registered visual block must have a layout stress case")

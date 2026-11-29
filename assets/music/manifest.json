@@ -36,6 +36,29 @@
         "upbeat"
       ],
       "sha256": "00e7201600e10406e732df87ad5edc94dfd6e7b46efc374b7045a49f0f37b47c"
+    },
+    {
+      "id": "funky_chunk",
+      "file": "funky_chunk.wav",
+      "title": "Funky Chunk - Kevin MacLeod (excerpt from 00:16.696)",
+      "license": "CC-BY-4.0",
+      "author": "Kevin MacLeod (incompetech.com)",
+      "source": "imported",
+      "mood": "grooving",
+      "bpm": 115,
+      "duration_s": 50.0,
+      "tags": [
+        "bass",
+        "drums",
+        "funk",
+        "guitar",
+        "instrumental"
+      ],
+      "sha256": "cddbe687a05e42579e9958a00a9643e10f992f14c688a1e52bccda5ac3120d9d",
+      "source_url": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500054",
+      "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funky%20Chunk.mp3",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "modifications": "Excerpt begins at 16.695652 s, normalized toward -16 LUFS, converted to 24 kHz mono PCM16; final video trims to 36.4 s and fades in/out."
     }
   ]
 }

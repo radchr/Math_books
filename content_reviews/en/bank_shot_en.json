@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "topic": "bank_shot_en",
+  "language": "en",
+  "script_sha256": "e244973c28fae66466e19e13223b84c820b85c0bd84dacd13adbcfe59def7d7c",
+  "scene_file": "src/math_books/bank_shot_en_scene.py",
+  "scene_sha256": "00374b57704d9304635d4ecf33331dd1822b934b481e9d3ef53d6040fe058d89",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": 12,
+    "learning_objective": "Use mirror symmetry (reflecting the rim center 15 inches behind the NBA backboard) and the law of reflection to find x_hit = x * 15 / (y + 15), explaining why 45-degree wing bank shots target the upper corner of the 24x18 inch square while 0-degree baseline banks fail.",
+    "prerequisites": [
+      "Law of reflection (angle in equals angle out)",
+      "Line symmetry across a mirror plane"
+    ],
+    "assumptions": [
+      "Official NBA shooter's square is 24 in x 18 in; rim center sits 15 in in front of the backboard face (6 in bracket + 9 in rim radius)",
+      "Baseline geometric reflection model without spin (angle_in = angle_out)"
+    ],
+    "limitations": [
+      "Real basketballs carry backspin and lose kinetic energy on glass impact, which softens and lowers the rebound into the rim",
+      "From the 0-degree baseline, the shooter lies near the plane of the backboard so reflected rays skim parallel to the glass rather than entering the rim"
+    ],
+    "challenge": "Ask where to aim on the backboard when standing dead center (x = 0) directly in front of the rim; pause before revealing x_hit = 0 (dead center of the square).",
+    "expected_learning": "The learner visualizes the mirror rim behind the glass, understands why 45-degree wing shots aim at the upper corner and why 0-degree fails, and solves the x = 0 symmetry challenge."
+  },
+  "sources": [
+    {
+      "id": "fontanella-bank-shot",
+      "kind": "textbook",
+      "title": "John J. Fontanella, The Physics of Basketball (Johns Hopkins University Press)",
+      "url": "https://www.press.jhu.edu/books/title/8631/physics-basketball",
+      "locator": "Bank shot reflection geometry, mirror-rim construction, and backspin dampening on glass impact."
+    },
+    {
+      "id": "nba-backboard",
+      "kind": "primary",
+      "title": "NBA Official Rule Book — Rule No. 1: Court Dimensions and Equipment",
+      "url": "https://official.nba.com/rule-no-1-court-dimensions-equipment/",
+      "locator": "Backboard shooter's rectangle 24 in wide x 18 in high; rim center 15 in in front of backboard face."
+    }
+  ],
+  "math_checks": [
+    {
+      "id": "mirror_hit_center_zero",
+      "kind": "sympy_formula_eval",
+      "formula": "x * d / (y + d)",
+      "values": {
+        "x": "0",
+        "y": "120",
+        "d": "15"
+      },
+      "expected": "0"
+    },
+    {
+      "id": "mirror_hit_45deg_wing_nba",
+      "kind": "sympy_formula_eval",
+      "formula": "x * d / (y + d)",
+      "values": {
+        "x": "120",
+        "y": "120",
+        "d": "15"
+      },
+      "expected": "40/3"
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Introduce Tim Duncan's bank-shot mastery and contrast wing success with corner failure.",
+      "claims": [
+        {
+          "statement": "The NBA backboard square serves as a geometric aiming guide from wing angles but fails from the 0-degree corner.",
+          "script_quote": "That white square on the backboard is not decoration — it is a hidden geometry portal. So why does it work like magic from the wing, yet fail completely from the corner?",
+          "kind": "model",
+          "source_ids": [
+            "nba-backboard",
+            "fontanella-bank-shot"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Frames the bank-shot aiming problem via backboard reflection geometry."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_mirror_rim",
+      "teaching_role": "Construct the mirror rim 15 inches behind the glass so a straight ray to it marks the exact hit point.",
+      "claims": [
+        {
+          "statement": "Reflecting the rim center (15 inches in front of the backboard) across the glass creates a mirror target whose straight line satisfies angle_in = angle_out.",
+          "script_quote": "The center of the rim sits fifteen inches in front of the glass. Reflect that rim fifteen inches behind the backboard. Draw a straight line from your hands to the mirror rim — it marks your exact target on the glass!",
+          "kind": "mathematical",
+          "source_ids": [
+            "nba-backboard",
+            "fontanella-bank-shot"
+          ],
+          "math_check_ids": [
+            "mirror_hit_45deg_wing_nba"
+          ],
+          "reasoning": "Congruent reflection triangles ensure equal incidence and reflection angles."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_angle_45",
+      "teaching_role": "Contrast 45-degree wing reflection into the hoop against 0-degree baseline skimming past the rim.",
+      "claims": [
+        {
+          "statement": "At 45 degrees the reflected ray enters the rim center, whereas at 0 degrees on the baseline the ray skims parallel to the glass.",
+          "script_quote": "From the wing at forty five degrees, the angle in equals the angle out, so the ball drops straight into the hoop. But on the baseline at zero degrees, you stand almost in the plane of the glass — any bounce skims right past the rim!",
+          "kind": "model",
+          "source_ids": [
+            "fontanella-bank-shot"
+          ],
+          "math_check_ids": [
+            "mirror_hit_45deg_wing_nba"
+          ],
+          "reasoning": "As y -> 0, x_hit -> x and reflected rays run parallel to the glass y = 0."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_real_game",
+      "teaching_role": "Show the upper-corner target on the 24x18 inch box and honestly state the backspin limitation.",
+      "claims": [
+        {
+          "statement": "On a 45-degree wing shot, the aim point shifts to the upper corner of the shooter's square, and real backspin slows and softens the rebound downward.",
+          "script_quote": "on a wing bank shot, aim for the upper corner of the box, not the middle. Remember, this is a simple no-spin model. In real games, backspin slows the rebound and softly drops the ball straight through the net.",
+          "kind": "model",
+          "source_ids": [
+            "fontanella-bank-shot",
+            "nba-backboard"
+          ],
+          "math_check_ids": [
+            "mirror_hit_45deg_wing_nba"
+          ],
+          "reasoning": "SymPy check confirms x_hit = 40/3 ≈ 13.3 in at 10 ft wing (~outer edge of 24 in box), with explicit backspin model boundary."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_challenge",
+      "teaching_role": "Transfer challenge: dead-center shot (x = 0) reflects directly back from the middle of the square.",
+      "claims": [
+        {
+          "statement": "For a straight-on center shot (x = 0), x_hit = 0 * 15 / (y + 15) = 0, so the exact reflection target is dead center of the square.",
+          "script_quote": "Answer: right in the middle of the square, directly above the rim — at ninety degrees, the ball bounces straight back in!",
+          "kind": "mathematical",
+          "source_ids": [
+            "fontanella-bank-shot"
+          ],
+          "math_check_ids": [
+            "mirror_hit_center_zero"
+          ],
+          "reasoning": "SymPy verifies x_hit = 0 at normal incidence."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "67c356a27938511eea7fcfc7d8e56519588fc38485b7edafbbbba276c74c085d",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "NBA 24x18 in shooter's square and 15 in rim offset match NBA Rule 1 and Fontanella reflection physics."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "SymPy verifies x_hit = 40/3 in at 45 deg wing (120, 120) and x_hit = 0 at center (x = 0)."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Explicitly states the no-spin geometric reflection assumption and real-game backspin softening."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "Accurately frames why 45-degree banks aim at the upper corner while 0-degree baseline banks skim past."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "67c356a27938511eea7fcfc7d8e56519588fc38485b7edafbbbba276c74c085d",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "Builds intuitively on mirror symmetry and angle_in = angle_out for age 12+."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Connects Tim Duncan's bank shot to the ghost mirror rim, 45 vs 0 degree sweep, front-view aim target, and center-shot check."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "Clean English narration paired with top-down reflection geometry and front-view backboard diagram."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "Scene 5 asks for the dead-center aim point with a pause synced to 'answer' before revealing x_hit = 0."
+        }
+      }
+    }
+  }
+}

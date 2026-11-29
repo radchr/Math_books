@@ -20,7 +20,7 @@ from math_books.cue_timeline import event_timeline, timed_event_timeline, valida
 from math_books.languages import validate_language
 from math_books.lessons import lesson_digest
 from math_books.media_io import atomic_json, audio_lock, wav_duration
-from math_books.music_tracks import render_music_bed, resolve_music_track
+from math_books.music_tracks import mix_voiceover_with_music, render_music_bed, resolve_music_track
 from math_books.topics import PRODUCTION_VIDEOS_DIR as PRODUCTION_VIDEOS_DIR
 from math_books.topics import TEST_VIDEOS_DIR as TEST_VIDEOS_DIR
 from math_books.topics import VIDEO_TOPICS as VIDEO_TOPICS
@@ -178,7 +178,7 @@ def render_fingerprint(
             digest.update(source_file.read_bytes())
         for scene in scenes:
             visual = scene.get("visual")
-            if isinstance(visual, dict) and visual.get("template") == "image_stage":
+            if isinstance(visual, dict) and visual.get("template") in {"image_stage", "portrait_card"}:
                 img_rel = visual.get("params", {}).get("image")
                 if isinstance(img_rel, str):
                     img_path = (base / img_rel).resolve()
@@ -189,6 +189,19 @@ def render_fingerprint(
                             raise FileNotFoundError(f"Missing image_stage asset: {img_rel}")
                     digest.update(img_rel.encode())
                     digest.update(img_path.read_bytes())
+            elif isinstance(visual, dict) and (
+                visual.get("template") == "basketball_risk"
+                or (
+                    visual.get("template") == "physics_split"
+                    and visual.get("params", {}).get("mode") == "gravity_compare"
+                    and visual.get("params", {}).get("use_basketball", True)
+                )
+            ):
+                from math_books.image_assets import resolve_image_asset
+
+                ball_path, _ = resolve_image_asset(project_root(), "basketball_ball")
+                digest.update(b"basketball_ball")
+                digest.update(ball_path.read_bytes())
         if _is_music_only(scenes):
             track_id = str(scenes[0]["music_track"])
             track_path, track_meta = resolve_music_track(base, track_id)
@@ -389,6 +402,16 @@ def _verify_topic_video(topic: VideoTopic, base: Path, *, check_silence: bool = 
                 or provenance["video_sha256"] != hashlib.sha256(video.read_bytes()).hexdigest()
             ):
                 raise ValueError("Stale final video: source, audio or output changed; rebuild")
+            if topic.bg_music_track is not None:
+                _, bg_meta = resolve_music_track(base, topic.bg_music_track)
+                if (
+                    provenance.get("bg_music_track") != topic.bg_music_track
+                    or provenance.get("bg_music_sha256") != bg_meta["sha256"]
+                    or provenance.get("bg_music_gain_db") != topic.bg_music_gain_db
+                ):
+                    raise ValueError("Stale final video: background music track or gain changed; rebuild")
+            elif provenance.get("bg_music_track") is not None:
+                raise ValueError("Stale final video: background music removed; rebuild")
             if events is not None:
                 validate_event_log(events, provenance.get("events", []))
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -799,8 +822,18 @@ def _build_video(
             audio_dur = render_music_bed(track_path, full_wav, total_dur)
             print(f"Rendered music bed ({track_id}): {audio_dur:.2f}s")
         else:
+            bg_meta: dict | None = None
             audio_dur = concat_audio_from_manifest(manifest_path, full_wav)
             print(f"Concatenated audio: {audio_dur:.2f}s")
+            if topic.bg_music_track is not None:
+                bg_path, bg_meta = resolve_music_track(base, topic.bg_music_track)
+                mixed_wav = Path(tmpdir) / f"{topic.key}_mixed_audio.wav"
+                audio_dur = mix_voiceover_with_music(full_wav, bg_path, mixed_wav, gain_db=topic.bg_music_gain_db)
+                full_wav = mixed_wav
+                print(
+                    f"Mixed quiet background music ({topic.bg_music_track} at {topic.bg_music_gain_db:+.1f} dB): "
+                    f"{audio_dur:.2f}s"
+                )
         candidate = Path(tmpdir) / out_mp4.name
         mux_audio_video(silent_mp4, full_wav, candidate)
         expected_res = (540, 960) if draft else (1080, 1920)
@@ -830,6 +863,15 @@ def _build_video(
                             for s in manifest
                         ],
                         "video_sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
+                        **(
+                            {
+                                "bg_music_track": topic.bg_music_track,
+                                "bg_music_sha256": bg_meta["sha256"],
+                                "bg_music_gain_db": topic.bg_music_gain_db,
+                            }
+                            if topic.bg_music_track is not None and bg_meta is not None
+                            else {}
+                        ),
                         **({"events": event_records} if topic.lesson_file else {}),
                     }
                 staged_provenance = Path(tmpdir) / "build.json"

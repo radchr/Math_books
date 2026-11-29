@@ -20,6 +20,8 @@ class VideoTopic:
     tts_module: str
     language: str = "ru"
     lesson_file: str | None = None
+    bg_music_track: str | None = None
+    bg_music_gain_db: float = -16.0
 
 
 TEST_VIDEOS_DIR = "test_videos"
@@ -82,6 +84,93 @@ VIDEO_TOPICS: dict[str, VideoTopic] = {
         output_name="buzzer_basketball.mp4",
         tts_module="math_books.generate_buzzer_tts",
     ),
+    "rim_ellipse": VideoTopic(
+        key="rim_ellipse",
+        video_dir="videos/video_rim_ellipse",
+        scene_file="src/math_books/rim_ellipse_scene.py",
+        scene_class="RimEllipseBasketball",
+        output_name="rim_ellipse_basketball.mp4",
+        tts_module="math_books.generate_rim_ellipse_tts",
+    ),
+    "jordan_hangtime": VideoTopic(
+        key="jordan_hangtime",
+        video_dir="videos/video_jordan_hangtime",
+        scene_file="src/math_books/jordan_hangtime_scene.py",
+        scene_class="JordanHangtimeBasketball",
+        output_name="jordan_hangtime_basketball.mp4",
+        tts_module="math_books.generate_jordan_hangtime_tts",
+    ),
+    "bank_shot": VideoTopic(
+        key="bank_shot",
+        video_dir="videos/video_bank_shot",
+        scene_file="src/math_books/bank_shot_scene.py",
+        scene_class="BankShotBasketball",
+        output_name="bank_shot_basketball.mp4",
+        tts_module="math_books.generate_bank_shot_tts",
+    ),
+    "voronoi_court": VideoTopic(
+        key="voronoi_court",
+        video_dir="videos/video_voronoi_court",
+        scene_file="src/math_books/voronoi_court_scene.py",
+        scene_class="VoronoiCourtBasketball",
+        output_name="voronoi_court_basketball.mp4",
+        tts_module="math_books.generate_voronoi_court_tts",
+        bg_music_track="calm_science",
+        bg_music_gain_db=-16.0,
+    ),
+    "corner_three": VideoTopic(
+        key="corner_three",
+        video_dir="videos/video_corner_three",
+        scene_file="src/math_books/corner_three_scene.py",
+        scene_class="CornerThreeBasketball",
+        output_name="corner_three_basketball.mp4",
+        tts_module="math_books.generate_corner_three_tts",
+        bg_music_track="calm_science",
+        bg_music_gain_db=-16.0,
+    ),
+    "rim_ellipse_en": VideoTopic(
+        key="rim_ellipse_en",
+        video_dir="videos/video_rim_ellipse_en",
+        scene_file="src/math_books/rim_ellipse_en_scene.py",
+        scene_class="RimEllipseEnBasketball",
+        output_name="rim_ellipse_en_basketball.mp4",
+        tts_module="math_books.generate_rim_ellipse_en_tts",
+        language="en",
+        bg_music_track="calm_science",
+        bg_music_gain_db=-16.0,
+    ),
+    "bank_shot_en": VideoTopic(
+        key="bank_shot_en",
+        video_dir="videos/video_bank_shot_en",
+        scene_file="src/math_books/bank_shot_en_scene.py",
+        scene_class="BankShotEnBasketball",
+        output_name="bank_shot_en_basketball.mp4",
+        tts_module="math_books.generate_bank_shot_en_tts",
+        language="en",
+        bg_music_track="calm_science",
+        bg_music_gain_db=-16.0,
+    ),
+    "ape_index": VideoTopic(
+        key="ape_index",
+        video_dir="videos/video_ape_index",
+        scene_file="src/math_books/ape_index_scene.py",
+        scene_class="ApeIndexBasketball",
+        output_name="ape_index_basketball.mp4",
+        tts_module="math_books.generate_ape_index_tts",
+        bg_music_track="calm_science",
+        bg_music_gain_db=-16.0,
+    ),
+    "ape_index_en": VideoTopic(
+        key="ape_index_en",
+        video_dir="videos/video_ape_index_en",
+        scene_file="src/math_books/ape_index_en_scene.py",
+        scene_class="ApeIndexEnBasketball",
+        output_name="ape_index_en_basketball.mp4",
+        tts_module="math_books.generate_ape_index_en_tts",
+        language="en",
+        bg_music_track="calm_science",
+        bg_music_gain_db=-16.0,
+    ),
 }
 
 
@@ -93,13 +182,14 @@ def get_topic(key: str, language: str = "ru", root: Path | None = None) -> Video
     validate_language(language)
     base = root or project_root()
     if key in VIDEO_TOPICS:
-        if language != "ru":
+        topic = VIDEO_TOPICS[key]
+        if language != topic.language:
             raise ValueError(f"Legacy topic {key!r} has no {language} translation; create a new lesson")
-        return VIDEO_TOPICS[key]
+        return topic
     path = lesson_path(base, key)
     if not path.is_file():
         raise ValueError(f"Unknown topic {key!r}; add content/lessons/{key}.json")
-    load_lesson(base, key, language)
+    rows = load_lesson(base, key, language)
     return VideoTopic(
         key,
         f"videos/video_{key}/{language}",
@@ -109,12 +199,14 @@ def get_topic(key: str, language: str = "ru", root: Path | None = None) -> Video
         "",
         language,
         str(path.relative_to(base)),
+        rows[0].get("bg_music_track"),
+        rows[0].get("bg_music_gain_db", -26.0),
     )
 
 
 def available_topics(root: Path, language: str = "ru") -> dict[str, VideoTopic]:
     validate_language(language)
-    topics = dict(VIDEO_TOPICS) if language == "ru" else {}
+    topics = {key: topic for key, topic in VIDEO_TOPICS.items() if topic.language == language}
     for key in discover_lessons(root):
         if key in VIDEO_TOPICS:
             raise ValueError(f"New lesson collides with legacy topic: {key}")

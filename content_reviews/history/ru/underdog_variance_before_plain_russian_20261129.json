@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "topic": "underdog_variance",
+  "language": "ru",
+  "localized_content_sha256": "1e58893957e61326a1a6e3aeadb3fce805c54a2c97630c64359816132a882880",
+  "script_sha256": "fe220a97fdee8dd3065d0120606bf0695dad9d5388d142a3bbb5d22ffc9ba5f5",
+  "scene_file": "src/math_books/localized_lesson_scene.py",
+  "scene_sha256": "a2e7ff68f27a795e7a4f4c39aa6fe9b6c4fbdafd9898e902c414eb4fc5d08f55",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": {
+      "min": 12,
+      "max": 99
+    },
+    "learning_objective": "Distinguish average score from probability of strictly beating a fixed opposing score; explain why less accurate higher-value shots can win more often under explicit assumptions.",
+    "prerequisites": [
+      "Multiplication, percentages, score comparison; green winning outcomes on a simple bar chart."
+    ],
+    "assumptions": [
+      "Invented teaching contest, not an NBA possession model: opponent already finished with 10 points; viewer has exactly six shots starting at zero.",
+      "Within each fixed plan all attempts are independent, constant success probability 3/4 for two points or 1/2 for three points.",
+      "Victory means strictly more than the opponent. Ties are not wins. No rebounds, fouls or extra attempts. Two fixed strategies compared, not all adaptive strategies."
+    ],
+    "limitations": [
+      "NBA 27-miss streak is a historically sourced hook, not evidence that a particular real-game strategy was optimal.",
+      "Real accuracy depends on defense, fatigue and location; independent fixed-p shots are a teaching assumption.",
+      "More variance does not improve winning probability for every threshold; no universal advice to shoot threes.",
+      "Average 9 is an expectation across repeated series, not a guarantee or most likely result."
+    ],
+    "challenge": "Opponent changes to 12: six two-pointers at most tie; winning requires at least five threes. Hide answers until their spoken cues.",
+    "expected_learning": "Explain equal mean 9 versus strict-win chances 729/4096 and 11/32 for fixed opponent score 10, then distinguish tie from win at new score 12."
+  },
+  "sources": [
+    {
+      "id": "nba2018",
+      "kind": "primary",
+      "title": "Golden State Warriors: Warriors Race Past Rockets in Game 7 (2018-05-28)",
+      "url": "https://www.nba.com/warriors/gameday/20180528/recap",
+      "locator": "THREE-POINTERS section, paragraph beginning The Rockets actually started: 27 missed three-point attempts after Gordon at 6:43 in Q2 and before Tucker at 7:02 in Q4. Read via Firecrawl 2026-11-29."
+    },
+    {
+      "id": "skinner2011",
+      "kind": "primary",
+      "title": "Brian Skinner: Scoring Strategies for the Underdog (2011)",
+      "url": "https://arxiv.org/html/1111.0693v1",
+      "locator": "Sections II and IV.1; equations (1)–(3) for independent-binomial score mean/variance. Full relevant sections read; toy parameters here independently chosen. No historical hot-hand claim reused."
+    }
+  ],
+  "math_checks": [
+    {
+      "id": "mean_a",
+      "kind": "sympy_formula_eval",
+      "formula": "n*v*p",
+      "values": {
+        "n": 6,
+        "v": 2,
+        "p": "3/4"
+      },
+      "expected": 9
+    },
+    {
+      "id": "mean_b",
+      "kind": "sympy_formula_eval",
+      "formula": "n*v*p",
+      "values": {
+        "n": 6,
+        "v": 3,
+        "p": "1/2"
+      },
+      "expected": 9
+    },
+    {
+      "id": "win_a",
+      "kind": "sympy_formula_eval",
+      "formula": "p**6",
+      "values": {
+        "p": "3/4"
+      },
+      "expected": "729/4096"
+    },
+    {
+      "id": "win_b",
+      "kind": "sympy_formula_eval",
+      "formula": "15*p**4*(1-p)**2+6*p**5*(1-p)+p**6",
+      "values": {
+        "p": "1/2"
+      },
+      "expected": "11/32"
+    },
+    {
+      "id": "var_a",
+      "kind": "sympy_formula_eval",
+      "formula": "v**2*n*p*(1-p)",
+      "values": {
+        "v": 2,
+        "n": 6,
+        "p": "3/4"
+      },
+      "expected": "9/2"
+    },
+    {
+      "id": "var_b",
+      "kind": "sympy_formula_eval",
+      "formula": "v**2*n*p*(1-p)",
+      "values": {
+        "v": 3,
+        "n": 6,
+        "p": "1/2"
+      },
+      "expected": "27/2"
+    },
+    {
+      "id": "challenge_a",
+      "kind": "sympy_formula_eval",
+      "formula": "n*v",
+      "values": {
+        "n": 6,
+        "v": 2
+      },
+      "expected": 12
+    },
+    {
+      "id": "challenge_b",
+      "kind": "sympy_formula_eval",
+      "formula": "n*v",
+      "values": {
+        "n": 5,
+        "v": 3
+      },
+      "expected": 15
+    },
+    {
+      "id": "challenge_chance",
+      "kind": "sympy_formula_eval",
+      "formula": "6*p**5*(1-p)+p**6",
+      "values": {
+        "p": "1/2"
+      },
+      "expected": "7/64"
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Empirical prediction hook with explicitly limited interpretation.",
+      "claims": [
+        {
+          "statement": "Houston missed 27 consecutive three-point attempts in 2018 playoff Game 7.",
+          "script_quote": "Двадцать семь промахов подряд из-за дуги! Решающий матч за выход в финал, две тысячи восемнадцатый год. Значит, трёхочковые — плохая идея? Не спеши: менее точный бросок иногда повышает шанс победы.",
+          "kind": "empirical",
+          "source_ids": [
+            "nba2018"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Official NBA primary account explicitly distinguishes three-pointers; narration now says из-за дуги. No current-record claim, no causal inference from one game."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_setup",
+      "teaching_role": "Ground model inputs before results.",
+      "claims": [
+        {
+          "statement": "An invented six-shot contest compares two points at 75% with three points at 50%, opponent fixed at 10.",
+          "script_quote": "Проверим в конкурсе. Соперник закончил: десять очков. У тебя шесть независимых бросков с постоянной точностью. Первый план: двухочковые, семьдесят пять процентов. Второй: трёхочковые, пятьдесят процентов.",
+          "kind": "model",
+          "source_ids": [],
+          "math_check_ids": [
+            "mean_a",
+            "mean_b"
+          ],
+          "reasoning": "These are stipulated inputs. Independence and constant accuracy are spoken and displayed, opponent is finished."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_twist",
+      "teaching_role": "Concrete outcomes expose difference between expectation and victory.",
+      "claims": [
+        {
+          "statement": "Both expected scores are 9; all six twos or at least four threes are required to exceed 10.",
+          "script_quote": "Оба плана дают в среднем девять очков. Но для победы двухочковыми нужны все шесть попаданий. Трёхочковыми хватит четырёх: даже два промаха оставляют победу!",
+          "kind": "mathematical",
+          "source_ids": [],
+          "math_check_ids": [
+            "mean_a",
+            "mean_b"
+          ],
+          "reasoning": "2*5=10 ties;2*6=12 wins.3*3=9 loses;3*4=12 wins. Visual rows show6 hits and4 hits, not expected number of hits."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_proof",
+      "teaching_role": "Exact discrete distributions explain result and limits.",
+      "claims": [
+        {
+          "statement": "Strict-win probability is729/4096 versus11/32, rounded18% and34%; score variance is larger in second plan.",
+          "script_quote": "Смотри на возможные результаты серии. Зелёные столбики — победы. Первый план выигрывает примерно в восемнадцати процентах случаев. Второй — в тридцати четырёх. Разброс больше: можно сильнее провалиться, зато чаще обогнать соперника. Это модель, не универсальная тактика.",
+          "kind": "mathematical",
+          "source_ids": [
+            "skinner2011"
+          ],
+          "math_check_ids": [
+            "win_a",
+            "win_b",
+            "var_a",
+            "var_b"
+          ],
+          "reasoning": "For threes C(6,4)+C(6,5)+C(6,6)=22 equally likely success/failure strings of64. For twos only all hits succeeds. Both charts share identical score/probability scales; only scores>10 green; probabilities sum1. No Gaussian approximation. Not a universal tactic."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_challenge",
+      "teaching_role": "Transfer challenge with hidden answer and strict tie distinction.",
+      "claims": [
+        {
+          "statement": "At opponent12, six twos only tie; at least five threes yield a win.",
+          "script_quote": "А если соперник набрал двенадцать? Как ещё можно победить? Двухочковые дадут максимум ничью. Нужны трёхочковые: хотя бы пять попаданий из шести. Средние очки и шанс победы — разные вещи!",
+          "kind": "mathematical",
+          "source_ids": [],
+          "math_check_ids": [
+            "challenge_a",
+            "challenge_b",
+            "challenge_chance"
+          ],
+          "reasoning": "Six twos maximum12. Four threes12 is a tie; five threes15 exceeds12. Answer panels reveal only when narrated; no chance guarantee."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Codex AI — independent storyboard_check scientific and pedagogical audit",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "0a4f1be9a36e29ae5c55b9cd1840071e99dd6fb52fffd75bef218408f6013b7a",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "Revised spoken reference to a deciding game for a place in the Finals matches the 2018 Western Conference Game 7 context. The screen identifies Houston, 2018 and Game 7; 27 consecutive missed three-pointers remain explicitly identified and supported by the independently read official NBA recap."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "Re-read revised dossier and model. Hook diction changes no model parameters, thresholds, formulas, distributions or displayed numerical results; independently checked exact means 9, strict win probabilities 729/4096 and 11/32, and challenge 0 versus 7/64 remain applicable."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Revised historical sentence introduces no mathematical assumption. Separate teaching contest, six independent attempts, fixed accuracy, finished opposing score and strict-win rules remain explicit in the current dossier; no rebounds, fouls or extra attempts."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "The revised hook still asks a question rather than inferring optimal tactics from Houston's streak. It makes no current-record claim, and the footer rejects drawing a best-strategy conclusion from one match."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Codex AI — independent storyboard_check scientific and pedagogical audit",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "0a4f1be9a36e29ae5c55b9cd1840071e99dd6fb52fffd75bef218408f6013b7a",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "Матч за выход в финал is understandable for 12+ and avoids requiring recognition of playoff terminology; team identity remains visible. Mathematics still needs only multiplication, percentages and score comparison."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Revised wording preserves the prediction hook leading into the same distinction between equal average points and different winning probabilities. All five actual Russian scenes re-read."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "Spoken tournament context and displayed team/year/game number are complementary and consistent; no distracting new concept or ambiguous shot category is introduced. Concrete shot rows still precede matching-scale probability bars; rendered readability remains a separate check."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "The unchanged 12-point challenge still tests strict victory versus a tie, with answers linked to their spoken cues; six twos at most tie and five threes win."
+        }
+      }
+    }
+  },
+  "audit_evidence": {
+    "reviewer_type": "ai",
+    "method": "Direct anti-slop audit of actual Russian narration, every title/body/label, code-derived numeric display and exact distributions. Independent reviewer required уточнення из-за дуги; incorporated before any TTS.",
+    "claim_table": [
+      {
+        "scene_id": "01_hook",
+        "quote": "Двадцать семь промахов подряд из-за дуги! Решающий матч за выход в финал, две тысячи восемнадцатый год. Значит, трёхочковые — плохая идея? Не спеши: менее точный бросок иногда повышает шанс победы.",
+        "evidence": "Official NBA primary account explicitly distinguishes three-pointers; narration now says из-за дуги. No current-record claim, no causal inference from one game.",
+        "assumptions": "Six independent fixed-probability attempts; opponent finished; strictly greater score wins. NBA hook stands separately.",
+        "finding": "Checked; no unresolved issue after hook wording correction.",
+        "required_fix": "Final rendered layout and acoustic QA still required."
+      },
+      {
+        "scene_id": "02_setup",
+        "quote": "Проверим в конкурсе. Соперник закончил: десять очков. У тебя шесть независимых бросков с постоянной точностью. Первый план: двухочковые, семьдесят пять процентов. Второй: трёхочковые, пятьдесят процентов.",
+        "evidence": "These are stipulated inputs. Independence and constant accuracy are spoken and displayed, opponent is finished.",
+        "assumptions": "Six independent fixed-probability attempts; opponent finished; strictly greater score wins. NBA hook stands separately.",
+        "finding": "Checked; no unresolved issue after hook wording correction.",
+        "required_fix": "Final rendered layout and acoustic QA still required."
+      },
+      {
+        "scene_id": "03_twist",
+        "quote": "Оба плана дают в среднем девять очков. Но для победы двухочковыми нужны все шесть попаданий. Трёхочковыми хватит четырёх: даже два промаха оставляют победу!",
+        "evidence": "2*5=10 ties;2*6=12 wins.3*3=9 loses;3*4=12 wins. Visual rows show6 hits and4 hits, not expected number of hits.",
+        "assumptions": "Six independent fixed-probability attempts; opponent finished; strictly greater score wins. NBA hook stands separately.",
+        "finding": "Checked; no unresolved issue after hook wording correction.",
+        "required_fix": "Final rendered layout and acoustic QA still required."
+      },
+      {
+        "scene_id": "04_proof",
+        "quote": "Смотри на возможные результаты серии. Зелёные столбики — победы. Первый план выигрывает примерно в восемнадцати процентах случаев. Второй — в тридцати четырёх. Разброс больше: можно сильнее провалиться, зато чаще обогнать соперника. Это модель, не универсальная тактика.",
+        "evidence": "For threes C(6,4)+C(6,5)+C(6,6)=22 equally likely success/failure strings of64. For twos only all hits succeeds. Both charts share identical score/probability scales; only scores>10 green; probabilities sum1. No Gaussian approximation. Not a universal tactic.",
+        "assumptions": "Six independent fixed-probability attempts; opponent finished; strictly greater score wins. NBA hook stands separately.",
+        "finding": "Checked; no unresolved issue after hook wording correction.",
+        "required_fix": "Final rendered layout and acoustic QA still required."
+      },
+      {
+        "scene_id": "05_challenge",
+        "quote": "А если соперник набрал двенадцать? Как ещё можно победить? Двухочковые дадут максимум ничью. Нужны трёхочковые: хотя бы пять попаданий из шести. Средние очки и шанс победы — разные вещи!",
+        "evidence": "Six twos maximum12. Four threes12 is a tie; five threes15 exceeds12. Answer panels reveal only when narrated; no chance guarantee.",
+        "assumptions": "Six independent fixed-probability attempts; opponent finished; strictly greater score wins. NBA hook stands separately.",
+        "finding": "Checked; no unresolved issue after hook wording correction.",
+        "required_fix": "Final rendered layout and acoustic QA still required."
+      }
+    ]
+  }
+}

@@ -79,12 +79,24 @@ class LocalizedLessonScene(VerticalShortScene):
             if index < len(self._lesson_rows) - 1:
                 self.play(FadeOut(Group(*self.mobjects)), run_time=0.4)
             else:
-                self.wait((9 + 0.001) / 30)
+                self._wait_frames(9)
             audio_offset += duration_exact + pause_duration
         validate_event_log(self._event_timeline, self._event_records)
         log_path = os.environ.get("MATH_BOOKS_EVENT_LOG_PATH")
         if log_path:
             Path(log_path).write_text(json.dumps(self._event_records), encoding="utf-8")
+
+    def _wait_frames(self, frames: int) -> None:
+        """Match Manim's ceil-based active waits and floor-based frozen waits."""
+        if frames <= 0:
+            return
+        active = bool(
+            self.always_update_mobjects
+            or self.updaters
+            or any(mob.has_time_based_updater() for mob in self.get_mobject_family_members())
+        )
+        bias = -0.001 if active else 0.001
+        self.wait((frames + bias) / 30, frozen_frame=not active)
 
     def _pad(self, target_dur: float, spent: float | None = None) -> None:
         """Round cumulative endpoints; avoid truncating floating-point frozen waits."""
@@ -95,7 +107,7 @@ class LocalizedLessonScene(VerticalShortScene):
         if remaining < 0:
             raise ValueError("Scene animations exceed their allocated video frames")
         if remaining:
-            self.wait((remaining + 0.001) / 30)
+            self._wait_frames(remaining)
         if round((self.renderer.time - self._segment_start) * 30) != target_frames:
             raise ValueError("Renderer did not reach the allocated audio endpoint")
 
@@ -133,7 +145,7 @@ class LocalizedLessonScene(VerticalShortScene):
         for idx, event in enumerate(events):
             remaining = event["time"] - (self.renderer.time - self._segment_start)
             if remaining >= 1 / 30 - 1e-8:
-                self.wait((round(remaining * 30) + 0.001) / 30)
+                self._wait_frames(round(remaining * 30))
             self._event_records.append(
                 {
                     "scene_id": row["id"],

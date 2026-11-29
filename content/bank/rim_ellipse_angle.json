@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "id": "rim_ellipse_angle",
+  "status": "draft",
+  "domain": "basketball",
+  "theme": "basketball_dark",
+  "audience": {
+    "min_age": 11,
+    "max_age": 15
+  },
+  "tags": [
+    "basketball",
+    "geometry",
+    "trigonometry",
+    "ellipse",
+    "shooting_arc",
+    "music_only"
+  ],
+  "title": {
+    "uk": "Парадокс розміру кільця: чому плоский кидок не проходить чисто",
+    "ru": "Парадокс размера кольца: почему плоский бросок не проходит чисто",
+    "en": "The Rim Size Paradox: Why a Flat Shot Can't Swish"
+  },
+  "summary": "Geometry of the apparent rim ellipse b = 45 * sin(alpha): a 45 cm rim holds almost two 24 cm balls from above, yet at a 30 deg entry angle the projected opening shrinks to 22.5 cm (< 24 cm), making a clean swish geometrically impossible.",
+  "source": {
+    "title": "John J. Fontanella, The Physics of Basketball (Johns Hopkins University Press)",
+    "locator": "Chapter on Shooting Arc, Entry Angle, and Effective Rim Opening b = D * sin(alpha)",
+    "url": "https://www.press.jhu.edu/books/title/8631/physics-basketball"
+  },
+  "core_concept": {
+    "model": "D_rim = 45 cm (FIBA), d_ball = 24 cm (size 7). Projected minor axis b = 45 * sin(alpha). At 30 deg: b = 22.5 cm < 24 cm (no clean swish; critical angle arcsin(24/45) ≈ 32.2 deg). At 45 deg: b ≈ 31.8 cm (+7.8 cm margin).",
+    "templates_used": [
+      "hook_choice",
+      "equation_morph",
+      "compare_bars",
+      "challenge_card"
+    ]
+  },
+  "alt_hooks": [
+    {
+      "uk": "У кільце поміщається майже два м'ячі — то чому плоский кидок постійно б'ється об дужку?",
+      "ru": "В кольцо помещается почти два мяча — почему же плоский бросок постоянно бьётся о дужку?",
+      "en": "Almost two basketballs fit inside the rim — so why do flat shots keep clanking?"
+    }
+  ],
+  "lesson_draft": {
+    "schema_version": 1,
+    "topic": "rim_ellipse_angle",
+    "domain": "basketball",
+    "theme": "basketball_dark",
+    "audio_mode": "music_only",
+    "music_track": "energetic_stem",
+    "scenes": [
+      {
+        "id": "01_hook",
+        "duration_s": 5.0,
+        "visual": {
+          "template": "hook_choice",
+          "params": {
+            "option_a": "opt_yes",
+            "option_b": "opt_no",
+            "value_a": "30° ✓",
+            "value_b": "30° ✗"
+          }
+        },
+        "translations": {
+          "uk": {
+            "title": "Кільце 45 см, м'яч 24 см",
+            "body": "Чи може м'яч залетіти чисто (swish) під плоским кутом 30°?",
+            "labels": {
+              "opt_yes": "Так, кільце майже вдвічі ширше",
+              "opt_no": "Ні, геометрія не пропустить"
+            }
+          },
+          "ru": {
+            "title": "Кольцо 45 см, мяч 24 см",
+            "body": "Может ли мяч залететь чисто (swish) под плоским углом 30°?",
+            "labels": {
+              "opt_yes": "Да, кольцо почти вдвое шире",
+              "opt_no": "Нет, геометрия не пропустит"
+            }
+          },
+          "en": {
+            "title": "45 cm Rim, 24 cm Ball",
+            "body": "Can a basketball swish cleanly at a flat 30° entry angle?",
+            "labels": {
+              "opt_yes": "Yes, the rim is nearly 2x wider",
+              "opt_no": "No, geometry blocks a clean swish"
+            }
+          }
+        }
+      },
+      {
+        "id": "02_formula",
+        "duration_s": 6.5,
+        "visual": {
+          "template": "equation_morph",
+          "params": {
+            "steps": [
+              {
+                "tex": "b = 45 \\cdot \\sin(\\theta)",
+                "note_label": "n1"
+              },
+              {
+                "tex": "b_{30} = 45 \\cdot 0.5 = 22.5",
+                "note_label": "n2"
+              },
+              {
+                "tex": "b_{45} = 45 \\cdot 0.707 \\approx 31.8",
+                "note_label": "n3"
+              }
+            ],
+            "result_label": "res"
+          }
+        },
+        "cues": [
+          {
+            "id": "step_two",
+            "target": "step_2",
+            "at_s": 2.0
+          },
+          {
+            "id": "step_three",
+            "target": "step_3",
+            "at_s": 4.2
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "М'яч бачить кільце як еліпс",
+            "body": "Мала вісь отвору стискається пропорційно sin(θ).",
+            "labels": {
+              "n1": "Видима ширина отвору під кутом входу θ",
+              "n2": "При 30°: 22.5 см < 24 см — м'яч ширший за вікно!",
+              "n3": "При 45°: 31.8 см — запас 7.8 см для чистого влучання",
+              "res": "Вища дуга буквально розширює кільце"
+            }
+          },
+          "ru": {
+            "title": "Мяч видит кольцо как эллипс",
+            "body": "Малая ось отверстия сжимается пропорционально sin(θ).",
+            "labels": {
+              "n1": "Видимая ширина отверстия под углом входа θ",
+              "n2": "При 30°: 22.5 см < 24 см — мяч шире окна!",
+              "n3": "При 45°: 31.8 см — запас 7.8 см для чистого попадания",
+              "res": "Высокая дуга буквально расширяет кольцо"
+            }
+          },
+          "en": {
+            "title": "The Ball Sees an Ellipse",
+            "body": "The opening's minor axis shrinks by sin(θ).",
+            "labels": {
+              "n1": "Apparent rim opening at entry angle θ",
+              "n2": "At 30°: 22.5 cm < 24 cm — wider than the gap!",
+              "n3": "At 45°: 31.8 cm — 7.8 cm margin for a clean swish",
+              "res": "Higher arc literally widens the target"
+            }
+          }
+        }
+      },
+      {
+        "id": "03_compare",
+        "duration_s": 5.5,
+        "formula": "22.5 < 24 < 31.8",
+        "visual": {
+          "template": "compare_bars",
+          "params": {
+            "unit": " cm",
+            "winner": "b45",
+            "items": [
+              {
+                "id": "b30",
+                "value": "22.5",
+                "color": "warning"
+              },
+              {
+                "id": "ball",
+                "value": "24",
+                "color": "secondary"
+              },
+              {
+                "id": "b45",
+                "value": "31.8",
+                "color": "positive"
+              }
+            ]
+          }
+        },
+        "cues": [
+          {
+            "id": "show_winner",
+            "target": "winner",
+            "at_s": 3.0
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "Порівняння вікна та м'яча",
+            "body": "Кут 45° відкриває на 9.3 см більше простору, ніж 30°.",
+            "labels": {
+              "b30": "Вікно 30°",
+              "ball": "М'яч №7",
+              "b45": "Вікно 45°",
+              "verdict": "Оптимум дуги: 45°–50° (баланс вікна й контролю)"
+            }
+          },
+          "ru": {
+            "title": "Сравнение окна и мяча",
+            "body": "Угол 45° открывает на 9.3 см больше пространства, чем 30°.",
+            "labels": {
+              "b30": "Окно 30°",
+              "ball": "Мяч №7",
+              "b45": "Окно 45°",
+              "verdict": "Оптимум дуги: 45°–50° (баланс окна и контроля)"
+            }
+          },
+          "en": {
+            "title": "Opening vs Ball Diameter",
+            "body": "A 45° arc opens 9.3 cm more clearance than 30°.",
+            "labels": {
+              "b30": "30° Gap",
+              "ball": "Size 7 Ball",
+              "b45": "45° Gap",
+              "verdict": "Optimal arc: 45°–50° (gap vs release control)"
+            }
+          }
+        }
+      },
+      {
+        "id": "04_challenge",
+        "duration_s": 5.5,
+        "formula": "\\sin(\\theta) = \\frac{24}{45} \\approx 0.533",
+        "visual": {
+          "template": "challenge_card",
+          "params": {
+            "answer_label": "ans",
+            "limit_label": "lim"
+          }
+        },
+        "cues": [
+          {
+            "id": "reveal_ans",
+            "target": "answer",
+            "at_s": 2.8
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "Мінімальний кут чистого входу",
+            "body": "При якому найменшому куті 24-см м'яч уперше впритул пройде в 45-см кільце?",
+            "labels": {
+              "ans": "arcsin(24 / 45) ≈ 32.2°",
+              "lim": "Модель прямолінійного входу; відскок від дужки чи щита можливий і нижче 32°"
+            }
+          },
+          "ru": {
+            "title": "Минимальный угол чистого входа",
+            "body": "При каком наименьшем угле 24-см мяч впервые вплотную пройдёт в 45-см кольцо?",
+            "labels": {
+              "ans": "arcsin(24 / 45) ≈ 32.2°",
+              "lim": "Модель прямолинейного входа; отскок от дужки или щита возможен и ниже 32°"
+            }
+          },
+          "en": {
+            "title": "Minimum Swish Angle",
+            "body": "What is the smallest entry angle where a 24 cm ball barely clears a 45 cm rim?",
+            "labels": {
+              "ans": "arcsin(24 / 45) ≈ 32.2°",
+              "lim": "Straight-line entry model; rim/backboard bounces can still drop below 32°"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

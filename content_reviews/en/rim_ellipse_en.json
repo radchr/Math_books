@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "topic": "rim_ellipse_en",
+  "language": "en",
+  "script_sha256": "5b132d50db5f36ec440c0c1c6181908dc779ea979f72b0d45f999892a6f33955",
+  "scene_file": "src/math_books/rim_ellipse_en_scene.py",
+  "scene_sha256": "f037143108edf87d9f1d901066c11ba57e0e7486bf054d4ff61d3341625638f4",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": 12,
+    "learning_objective": "Explain via sine projection (D_eff = 18 * sin(alpha)) why a flat 30-degree shot shrinks an 18-inch NBA rim to 9.0 inches (narrower than a 9.4-inch basketball), making a clean swish impossible, and why lifting the arc from 35 to 50 degrees expands the margin for error nearly 5x.",
+    "prerequisites": [
+      "Circle diameter and right-triangle sine ratio",
+      "Comparing decimal lengths (9.0 in vs 9.4 in)"
+    ],
+    "assumptions": [
+      "Official NBA inner rim diameter is 18 inches; standard men's size-7 basketball diameter is 9.4 inches",
+      "Clean-swish straight-line entry projection D_eff = 18 * sin(alpha) without rim bounce or backboard deflection"
+    ],
+    "limitations": [
+      "Balls entering below 31.5 degrees can still score by bouncing off the back rim or backboard, so the 30-degree impossibility applies specifically to a clean swish",
+      "Very steep shots (>60 degrees) stay in flight longer and require higher release velocity, amplifying small hand/release errors"
+    ],
+    "challenge": "Ask for the minimum straight-entry angle where a 9.4-inch basketball first clears an 18-inch rim cleanly; pause before revealing arcsin(9.4/18) ≈ 31.5 degrees (~32 degrees).",
+    "expected_learning": "The learner visualizes the ball's-eye ellipse, sees why 30 degrees forbids a clean swish, understands the 35-to-50-degree margin expansion and steep-arc tradeoff, and computes the critical angle."
+  },
+  "sources": [
+    {
+      "id": "nba-rim-rules",
+      "kind": "primary",
+      "title": "NBA Official Rule Book — Rule No. 1: Court Dimensions and Equipment",
+      "url": "https://official.nba.com/rule-no-1-court-dimensions-equipment/",
+      "locator": "Inner rim diameter 18 inches; official men's basketball circumference 29.5 inches (~9.4 in diameter)."
+    },
+    {
+      "id": "fontanella-arc",
+      "kind": "textbook",
+      "title": "John J. Fontanella, The Physics of Basketball (Johns Hopkins University Press)",
+      "url": "https://www.press.jhu.edu/books/title/8631/physics-basketball",
+      "locator": "Apparent rim ellipse projection D * sin(alpha), critical clean-swish angle, and optimal 45-50 degree shooting arc."
+    }
+  ],
+  "math_checks": [
+    {
+      "id": "nba_rim_at_30deg",
+      "kind": "sympy_formula_eval",
+      "formula": "D * sin(pi / 6)",
+      "values": {
+        "D": "18"
+      },
+      "expected": "9"
+    },
+    {
+      "id": "nba_critical_sine",
+      "kind": "sympy_solve",
+      "lhs": "18 * s",
+      "rhs": "47/5",
+      "variable": "s",
+      "expected_solutions": [
+        "47/90"
+      ]
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Contrast the top-view 18 in vs 9.4 in ratio with the counterintuitive impossibility of a flat clean swish.",
+      "claims": [
+        {
+          "statement": "An 18-inch NBA rim is nearly twice as wide as a 9.4-inch basketball from above, yet a clean swish becomes mathematically impossible at flat entry angles.",
+          "script_quote": "From above, the rim is eighteen inches wide — nearly twice the width of the basketball. Yet shoot too flat, and a clean swish becomes mathematically impossible!",
+          "kind": "mathematical",
+          "source_ids": [
+            "nba-rim-rules",
+            "fontanella-arc"
+          ],
+          "math_check_ids": [
+            "nba_rim_at_30deg"
+          ],
+          "reasoning": "18 / 9.4 ≈ 1.91; at 30 degrees D_eff = 9.0 < 9.4 inches."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_perspective",
+      "teaching_role": "Show the ball's-eye projection flattening the circular rim into an ellipse scaled by sin(alpha).",
+      "claims": [
+        {
+          "statement": "Projected along entry angle alpha, the circular rim appears as an ellipse whose minor axis is D_eff = 18 * sin(alpha).",
+          "script_quote": "From above, the rim is a perfect circle, but from the side it squeezes into a narrow ellipse. The flatter your shot, the smaller that target shrinks — following the entry angle formula.",
+          "kind": "mathematical",
+          "source_ids": [
+            "fontanella-arc"
+          ],
+          "math_check_ids": [
+            "nba_rim_at_30deg"
+          ],
+          "reasoning": "Standard orthographic projection of a horizontal circle tilted at angle alpha."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_flat_trap",
+      "teaching_role": "Evaluate the exact 30-degree projection showing 9.0 in < 9.4 in.",
+      "claims": [
+        {
+          "statement": "At 30 degrees, 18 * sin(30 deg) = 9.0 inches, which is smaller than the 9.4-inch basketball, preventing a clean swish.",
+          "script_quote": "At that flat angle, your hoop collapses to exactly half its width — from eighteen inches down to nine inches wide. That is narrower than the basketball itself — a clean swish is forbidden by math!",
+          "kind": "mathematical",
+          "source_ids": [
+            "nba-rim-rules",
+            "fontanella-arc"
+          ],
+          "math_check_ids": [
+            "nba_rim_at_30deg"
+          ],
+          "reasoning": "SymPy verifies 18 * sin(pi/6) = 9 < 9.4."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_curry_arc",
+      "teaching_role": "Show the 35-to-50-degree margin expansion (~4.75x, nearly 5x) and explain the steep-arc control tradeoff.",
+      "claims": [
+        {
+          "statement": "Raising entry angle from 35 to 50 degrees increases clean-swish clearance from 0.92 in to 4.39 in (4.75x, nearly 5x), while steeper arcs trade off release control.",
+          "script_quote": "Now try Steph Curry's cheat code: lift your entry angle from thirty five to fifty degrees. Your margin for error explodes almost five times wider! Why not shoot even higher? A steeper arc stays in the air longer, so tiny hand errors grow.",
+          "kind": "model",
+          "source_ids": [
+            "fontanella-arc"
+          ],
+          "math_check_ids": [],
+          "reasoning": "18*sin(50)-9.4 = 4.39 in vs 18*sin(35)-9.4 = 0.92 in (ratio 4.75x); explicitly states steep-arc sensitivity tradeoff."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_challenge",
+      "teaching_role": "Transfer challenge for the critical swish angle arcsin(9.4/18) ≈ 31.5 deg (~32 deg) with honest model boundary.",
+      "claims": [
+        {
+          "statement": "The minimum clean-swish angle satisfies sin(alpha) = 9.4/18 = 47/90, giving alpha ≈ 31.5 degrees (~32 degrees), under a no-bounce clean-swish model.",
+          "script_quote": "Answer: about thirty two degrees. Remember, this is a clean swish model without bounces, so test a higher rainbow arc at practice!",
+          "kind": "mathematical",
+          "source_ids": [
+            "nba-rim-rules",
+            "fontanella-arc"
+          ],
+          "math_check_ids": [
+            "nba_critical_sine"
+          ],
+          "reasoning": "SymPy verifies sin(alpha) = 47/90 -> arcsin(47/90) ≈ 31.48 deg; explicitly states no-bounce model limitation."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "a7d9b9c99f366312f6eb718f86e65687d6f8666c718a77030615bc158a6b918b",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "NBA 18 in rim and 9.4 in ball dimensions and sine-projection physics match NBA rules and Fontanella."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "SymPy verifies 18 * sin(30 deg) = 9 in < 9.4 in and critical sine 47/90 (~31.5 deg); 35-to-50 margin jump is 4.75x (~5x)."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Explicitly restricts the 30-degree impossibility to a clean swish without bounces and states the steep-arc control tradeoff."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "No overclaim; every numerical comparison is grounded in exact trigonometric projection."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "a7d9b9c99f366312f6eb718f86e65687d6f8666c718a77030615bc158a6b918b",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "Clear visual intuition for age 12+ using US NBA inches and plain English narration."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Moves from visual paradox (18 in vs 9.4 in) to ellipse flattening, 30-degree failure, Steph Curry 50-degree arc, and critical angle check."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "Synchronized split-panel side view + ball's-eye ellipse makes D_eff = 18 * sin(alpha) immediately obvious."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "Scene 5 asks for the minimum clean-swish angle with a pause synced to 'answer' before revealing ~32 degrees."
+        }
+      }
+    }
+  }
+}

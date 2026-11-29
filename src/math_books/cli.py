@@ -13,6 +13,13 @@ import httpx
 from math_books.build_sample_md import build_markdown, parse_page_spec
 from math_books.content_bank import BANK_STATUSES, load_bank_entry, promote_bank_entry, query_bank
 from math_books.content_review import check_content_review, make_review_template, require_content_review, review_path
+from math_books.image_assets import (
+    IMAGE_CROPS,
+    IMAGE_PRESETS,
+    IMAGE_TONES,
+    import_image_asset,
+    query_image_catalog,
+)
 from math_books.languages import SUPPORTED_LANGUAGES
 from math_books.music_tracks import (
     MUSIC_BACKENDS,
@@ -248,6 +255,46 @@ def cmd_music(args: argparse.Namespace) -> int:
     raise ValueError(f"Unknown music action: {args.music_command}")
 
 
+def cmd_image(args: argparse.Namespace) -> int:
+    root = project_root()
+    if args.image_command == "list":
+        items = query_image_catalog(root, preset=args.preset, tag=args.tag)
+        if args.json:
+            print(json.dumps(items, ensure_ascii=False, indent=2))
+            return 0
+        if not items:
+            print("(no matching image assets)")
+            return 0
+        for item in items:
+            tags = ", ".join(item.get("tags", []))
+            dims = f"{item.get('width', '?')}x{item.get('height', '?')}"
+            print(
+                f"- {item['id']:22s} | {item.get('preset', '?'):15s} | {item.get('tone', '-'):12s} | "
+                f"{dims:9s} | {item['license']:14s} | tags:[{tags}]"
+            )
+        return 0
+    if args.image_command == "import":
+        tags = [t.strip() for t in args.tags.split(",") if t.strip()] if args.tags else None
+        entry = import_image_asset(
+            root,
+            image_id=args.id,
+            title=args.title,
+            license_str=args.license,
+            author=args.author,
+            source_path=Path(args.file) if args.file else None,
+            source_url=args.url,
+            preset=args.preset,
+            tone=args.tone,
+            crop=args.crop,
+            max_size=args.max_size,
+            tags=tags,
+            overwrite=args.overwrite,
+        )
+        print(json.dumps(entry, ensure_ascii=False, indent=2))
+        return 0
+    raise ValueError(f"Unknown image action: {args.image_command}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="math-books", description="Math_books STEM-Basketball & Digitization CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -376,6 +423,33 @@ def build_parser() -> argparse.ArgumentParser:
     p_music_imp.add_argument("--tags", default=None)
     p_music_imp.add_argument("--overwrite", action="store_true")
     p_music_imp.set_defaults(func=cmd_music)
+
+    p_image = sub.add_parser("image", help="Manage reusable image asset bank with Pillow preprocessing")
+    image_sub = p_image.add_subparsers(dest="image_command", required=True)
+
+    p_image_list = image_sub.add_parser("list", help="List reusable images in assets/images/manifest.json")
+    p_image_list.add_argument("--preset", choices=IMAGE_PRESETS, default=None)
+    p_image_list.add_argument("--tag", default=None)
+    p_image_list.add_argument("--json", action="store_true")
+    p_image_list.set_defaults(func=cmd_image)
+
+    p_image_imp = image_sub.add_parser(
+        "import", help="Import a local or remote image, preprocess with Pillow, and register in assets/images/"
+    )
+    img_src = p_image_imp.add_mutually_exclusive_group(required=True)
+    img_src.add_argument("--file", default=None, help="Path to local PNG/JPG/WEBP image")
+    img_src.add_argument("--url", default=None, help="HTTP(S) URL to download image from")
+    p_image_imp.add_argument("--id", required=True, help="Asset slug, e.g. euler_portrait")
+    p_image_imp.add_argument("--title", required=True)
+    p_image_imp.add_argument("--license", required=True)
+    p_image_imp.add_argument("--author", required=True)
+    p_image_imp.add_argument("--preset", choices=IMAGE_PRESETS, default="portrait_circle")
+    p_image_imp.add_argument("--tone", choices=IMAGE_TONES, default="original")
+    p_image_imp.add_argument("--crop", choices=IMAGE_CROPS, default="top")
+    p_image_imp.add_argument("--max-size", type=int, default=960)
+    p_image_imp.add_argument("--tags", default=None, help="Comma-separated tags")
+    p_image_imp.add_argument("--overwrite", action="store_true")
+    p_image_imp.set_defaults(func=cmd_image)
 
     return parser
 

@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "topic": "pythagoras_basketball_pass",
+  "language": "uk",
+  "localized_content_sha256": "c1e783ae3898fd2384eae6566b5552ede7400115731598a06d7e2509f5bf4628",
+  "script_sha256": "0cdd037012ffdef3cc4045f6faf73548fc1da58bdb6231ad3c0490bf740f83ed",
+  "scene_file": "src/math_books/localized_lesson_scene.py",
+  "scene_sha256": "a2e7ff68f27a795e7a4f4c39aa6fe9b6c4fbdafd9898e902c414eb4fc5d08f55",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": {
+      "min": 12,
+      "max": 15
+    },
+    "learning_objective": "Use the Pythagorean theorem to compare a direct planar basketball pass with two perpendicular passes, and distinguish distance from tactical success.",
+    "prerequisites": [
+      "Squares and square roots of whole numbers",
+      "A right angle and the legs of a right triangle"
+    ],
+    "assumptions": [
+      "AB and BC are perpendicular planar segments of stipulated lengths 8 m and 6 m; these are invented teaching inputs, not measured match data.",
+      "Compare straight segments between fixed endpoints; the illustration is an idealized top view, not a regulation court plan.",
+      "All displayed distances are in metres; m in the shared diagram is the SI unit symbol."
+    ],
+    "limitations": [
+      "This compares planar path lengths only, not pass completion probability, time, defender positions, interception risk or pass arcs.",
+      "A shorter path alone does not imply that a direct pass is tactically preferable."
+    ],
+    "challenge": "For a new right triangle with legs 5 and 12 m, find the diagonal before its reveal at 4 s: sqrt(25+144)=13 m rather than 17 m via the right-angle corner.",
+    "expected_learning": "Compute sqrt(8²+6²)=10 and the 4 m saving relative to 14 m, then transfer to the 5-12-13 triangle without claiming a basketball strategy guarantee."
+  },
+  "sources": [],
+  "math_checks": [
+    {
+      "id": "pythagoras-rearrangement",
+      "kind": "sympy_identity",
+      "symbols": {
+        "a": {
+          "positive": true
+        },
+        "b": {
+          "positive": true
+        }
+      },
+      "lhs": "(a+b)**2-2*a*b",
+      "rhs": "a**2+b**2"
+    },
+    {
+      "id": "diagonal-8-6",
+      "kind": "sympy_formula_eval",
+      "formula": "sqrt(a**2+b**2)",
+      "values": {
+        "a": 8,
+        "b": 6
+      },
+      "expected": 10
+    },
+    {
+      "id": "via-b-14",
+      "kind": "sympy_formula_eval",
+      "formula": "a+b",
+      "values": {
+        "a": 8,
+        "b": 6
+      },
+      "expected": 14
+    },
+    {
+      "id": "savings-4",
+      "kind": "sympy_formula_eval",
+      "formula": "a+b-sqrt(a**2+b**2)",
+      "values": {
+        "a": 8,
+        "b": 6
+      },
+      "expected": 4
+    },
+    {
+      "id": "challenge-diagonal",
+      "kind": "sympy_formula_eval",
+      "formula": "sqrt(a**2+b**2)",
+      "values": {
+        "a": 5,
+        "b": 12
+      },
+      "expected": 13
+    },
+    {
+      "id": "challenge-via-corner",
+      "kind": "sympy_formula_eval",
+      "formula": "a+b",
+      "values": {
+        "a": 5,
+        "b": 12
+      },
+      "expected": 17
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Predict a shorter route before revealing its length.",
+      "claims": [
+        {
+          "statement": "The route through B is 14 m; the direct distance is posed as a question.",
+          "script_quote": "Пас навскіс: скільки метрів? М’яч у точці A. Партнер — у C. Через B — 14 м. А напряму?",
+          "kind": "mathematical",
+          "source_ids": [],
+          "math_check_ids": [
+            "via-b-14"
+          ],
+          "reasoning": "8+6=14. No tactic or real-game measurement is asserted."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_setup",
+      "teaching_role": "Ground the symbols in an explicit right-triangle passing diagram.",
+      "claims": [
+        {
+          "statement": "The model stipulates AB=8 m, BC=6 m and angle B=90 degrees.",
+          "script_quote": "Два паси чи один? Умовна схема зверху: AB = 8 м, BC = 6 м. Кут B — прямий. Знайди шлях AC.",
+          "kind": "mathematical",
+          "source_ids": [],
+          "math_check_ids": [
+            "via-b-14"
+          ],
+          "reasoning": "The vector artwork has vertices A=(120,420), B=(600,420), C=(600,60): legs 480 and 360 pixels, matching 8:6, with a right-angle mark at B."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_explain",
+      "teaching_role": "Name the theorem after the concrete triangle and reveal the diagonal.",
+      "claims": [
+        {
+          "statement": "The positive diagonal is sqrt(8²+6²)=sqrt(100)=10 m.",
+          "script_quote": "Піфагор бачить коротший шлях Квадрати катетів дають квадрат діагоналі. 64 + 36 = 100. Корінь — 10 м.",
+          "kind": "mathematical",
+          "source_ids": [],
+          "math_check_ids": [
+            "diagonal-8-6",
+            "pythagoras-rearrangement"
+          ],
+          "reasoning": "For a right triangle, arranging four copies in a square of side a+b leaves a square of area d²=(a+b)²-4(ab/2)=a²+b². Distances are positive, so choose the positive root; 64+36=100."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_compare",
+      "teaching_role": "Use bars to compare the two distances and quantify the saving.",
+      "claims": [
+        {
+          "statement": "The 10 m direct path is 4 m shorter than the 14 m path through B.",
+          "script_quote": "На 4 метри коротше Довжина шляху м’яча на цій схемі. Два паси через B Один пас напряму",
+          "kind": "mathematical",
+          "source_ids": [],
+          "math_check_ids": [
+            "diagonal-8-6",
+            "via-b-14",
+            "savings-4"
+          ],
+          "reasoning": "14-10=4. The bars use exact 14 and 10 values and are labeled as distances in the diagram, not success probabilities."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_challenge",
+      "teaching_role": "Transfer to a new triangle, pause, reveal and state the model limit.",
+      "claims": [
+        {
+          "statement": "For perpendicular legs 5 m and 12 m, the direct distance is 13 m versus a 17 m route through the corner.",
+          "script_quote": "Твій хід Катети — 5 і 12 м. Скільки метрів навскіс? 13 м замість 17 м через кут Рахуємо шлях у площині; захисників і дугу пасу не враховано.",
+          "kind": "mathematical",
+          "source_ids": [],
+          "math_check_ids": [
+            "challenge-diagonal",
+            "challenge-via-corner"
+          ],
+          "reasoning": "25+144=169, positive sqrt(169)=13; 5+12=17. Both answer and equation are hidden until 4 s. The displayed limitation excludes defenders and pass arcs."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Codex AI — direct scientific and pedagogical anti-slop audit",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-28",
+      "verdict": "approved",
+      "dossier_sha256": "0374cb62338083d8f44e83ff9cb466a90a1e007181d229d781246ea2d8e8cc67",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "Read all five Ukrainian scene texts plus formulas, chart values and vector diagram. All inputs are stipulated; the Pythagorean derivation is recorded explicitly. No empirical source is required."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "Executed all six exact SymPy checks successfully: rearrangement identity; 10 m diagonal, 14 m detour, 4 m saving; challenge distances 13 m and 17 m. Diagram geometry matches the 8:6 aspect ratio."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Right angle and invented lengths are explicit in setup. Final on-screen limit excludes defenders and pass arcs. Dossier further excludes timing and tactical conclusions."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "The conclusion is only a shorter planar path on this diagram. No claim about pass completion, guaranteed scoring, regulation court dimensions or optimal strategy appears."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Codex AI — direct scientific and pedagogical anti-slop audit",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-28",
+      "verdict": "approved",
+      "dossier_sha256": "0374cb62338083d8f44e83ff9cb466a90a1e007181d229d781246ea2d8e8cc67",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "For ages 12–15 with prior squares, roots and right triangles. The words катети and Піфагор accompany a labeled right triangle instead of ungrounded terminology."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Every scene develops finding and comparing the diagonal: ball hook, route diagram, Pythagorean computation, exact distance bars and a new triangle."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "Read the actual Ukrainian captions. 8 and 6 correspond to the diagram legs; green denotes the diagonal and orange the route through B. Formula appears after 2.2 seconds; information is divided into at most four groups."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "5 and 12 are new inputs. Both the answer and formula are hidden until 4 seconds; the viewer must compute 13 rather than add to 17. Model limitation remains available on screen."
+        }
+      }
+    }
+  },
+  "audit_evidence": {
+    "method": "AI anti-slop audit of every Ukrainian title, body, label, formula, diagram label and chart value. Pure constructed mathematics; no empirical claims or external source dependency.",
+    "claim_table": [
+      {
+        "scene_id": "01_hook",
+        "quote": "Пас навскіс: скільки метрів? М’яч у точці A. Партнер — у C. Через B — 14 м. А напряму?",
+        "evidence": "8+6=14. No tactic or real-game measurement is asserted.",
+        "assumptions": "Positive lengths and perpendicular legs in an idealized planar diagram.",
+        "finding": "Grounded arithmetic or explicit model input.",
+        "required_fix": "None remaining."
+      },
+      {
+        "scene_id": "02_setup",
+        "quote": "Два паси чи один? Умовна схема зверху: AB = 8 м, BC = 6 м. Кут B — прямий. Знайди шлях AC.",
+        "evidence": "The vector artwork has vertices A=(120,420), B=(600,420), C=(600,60): legs 480 and 360 pixels, matching 8:6, with a right-angle mark at B.",
+        "assumptions": "Positive lengths and perpendicular legs in an idealized planar diagram.",
+        "finding": "Grounded arithmetic or explicit model input.",
+        "required_fix": "None remaining."
+      },
+      {
+        "scene_id": "03_explain",
+        "quote": "Піфагор бачить коротший шлях Квадрати катетів дають квадрат діагоналі. 64 + 36 = 100. Корінь — 10 м.",
+        "evidence": "For a right triangle, arranging four copies in a square of side a+b leaves a square of area d²=(a+b)²-4(ab/2)=a²+b². Distances are positive, so choose the positive root; 64+36=100.",
+        "assumptions": "Positive lengths and perpendicular legs in an idealized planar diagram.",
+        "finding": "Grounded arithmetic or explicit model input.",
+        "required_fix": "None remaining."
+      },
+      {
+        "scene_id": "04_compare",
+        "quote": "На 4 метри коротше Довжина шляху м’яча на цій схемі. Два паси через B Один пас напряму",
+        "evidence": "14-10=4. The bars use exact 14 and 10 values and are labeled as distances in the diagram, not success probabilities.",
+        "assumptions": "Positive lengths and perpendicular legs in an idealized planar diagram.",
+        "finding": "Grounded arithmetic or explicit model input.",
+        "required_fix": "None remaining."
+      },
+      {
+        "scene_id": "05_challenge",
+        "quote": "Твій хід Катети — 5 і 12 м. Скільки метрів навскіс? 13 м замість 17 м через кут Рахуємо шлях у площині; захисників і дугу пасу не враховано.",
+        "evidence": "25+144=169, positive sqrt(169)=13; 5+12=17. Both answer and equation are hidden until 4 s. The displayed limitation excludes defenders and pass arcs.",
+        "assumptions": "Positive lengths and perpendicular legs in an idealized planar diagram.",
+        "finding": "Grounded arithmetic or explicit model input.",
+        "required_fix": "None remaining."
+      }
+    ],
+    "resolved_findings": [
+      "Unsupported LaTeX unit command removed; units remain explicit in captions, diagram and bar labels.",
+      "Diagram has been rasterized from the original vector at 1440×1080 so the image block displays readable labels.",
+      "Shorter is scoped to distance; no fastest-pass or best-strategy claim is made."
+    ],
+    "scientific_conclusion": "Mathematics and geometry agree; all exact checks must pass. No unresolved scientific blocker.",
+    "pedagogical_conclusion": "Predict -> diagram -> theorem -> comparison -> transfer; limited text and a 4-second challenge pause. Final layout still requires frame inspection.",
+    "music_revision": {
+      "change": "energetic_stem replaced by licensed Funky Chunk instrumental excerpt; all five scene definitions, captions, formulas and cue times re-read and unchanged.",
+      "scientific_recheck": "8²+6²=100 and 5²+12²=169; positive roots 10 and 13; detours 14 and 17; saving 4. The right angle and planar limitation are still explicit.",
+      "pedagogical_recheck": "All Ukrainian captions remain concise, the triangle precedes its formula, and both challenge answer elements still reveal at 4 s. Music has no planned speech and adds no scientific claims.",
+      "music_source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500054",
+      "license": "CC-BY-4.0; full attribution supplied in music_credits.txt."
+    }
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "topic": "pythagoras_basketball_pass",
+  "domain": "basketball",
+  "theme": "basketball_dark",
+  "audio_mode": "music_only",
+  "music_track": "funky_chunk",
+  "scenes": [
+    {
+      "id": "01_hook",
+      "duration_s": 5.5,
+      "visual": {
+        "template": "image_stage",
+        "params": {
+          "image": "assets/images/basketball_ball.png",
+          "caption_label": "caption"
+        }
+      },
+      "cues": [
+        {
+          "id": "hook_caption",
+          "target": "caption",
+          "at_s": 1.6
+        }
+      ],
+      "translations": {
+        "uk": {
+          "title": "Пас навскіс: скільки метрів?",
+          "body": "М’яч у точці A. Партнер — у C.",
+          "labels": {
+            "caption": "Через B — 14 м. А напряму?"
+          }
+        },
+        "ru": {
+          "title": "Пас наискосок: сколько метров?",
+          "body": "Мяч в точке A. Партнёр — в C.",
+          "labels": {
+            "caption": "Через B — 14 м. А напрямую?"
+          }
+        },
+        "en": {
+          "title": "How far is a diagonal pass?",
+          "body": "The ball is at A. Your teammate is at C.",
+          "labels": {
+            "caption": "Via B: 14 m. What about directly?"
+          }
+        }
+      }
+    },
+    {
+      "id": "02_setup",
+      "duration_s": 7,
+      "visual": {
+        "template": "image_stage",
+        "params": {
+          "image": "assets/diagrams/pythagoras_pass.png",
+          "caption_label": "caption"
+        }
+      },
+      "translations": {
+        "uk": {
+          "title": "Два паси чи один?",
+          "body": "Умовна схема зверху: AB = 8 м, BC = 6 м.",
+          "labels": {
+            "caption": "Кут B — прямий. Знайди шлях AC."
+          }
+        },
+        "ru": {
+          "title": "Два паса или один?",
+          "body": "Условная схема сверху: AB = 8 м, BC = 6 м.",
+          "labels": {
+            "caption": "Угол B — прямой. Найди путь AC."
+          }
+        },
+        "en": {
+          "title": "Two passes or one?",
+          "body": "An idealized top view: AB = 8 m, BC = 6 m.",
+          "labels": {
+            "caption": "Angle B is a right angle. Find AC."
+          }
+        }
+      }
+    },
+    {
+      "id": "03_explain",
+      "duration_s": 7.5,
+      "formula": "d = \\sqrt{8^2 + 6^2} = 10",
+      "visual": {
+        "template": "image_stage",
+        "params": {
+          "image": "assets/diagrams/pythagoras_pass.png",
+          "caption_label": "caption"
+        }
+      },
+      "cues": [
+        {
+          "id": "pythagoras",
+          "target": "formula",
+          "at_s": 2.2
+        },
+        {
+          "id": "emphasize",
+          "target": "formula",
+          "action": "circumscribe",
+          "at_s": 4.8
+        }
+      ],
+      "translations": {
+        "uk": {
+          "title": "Піфагор бачить коротший шлях",
+          "body": "Квадрати катетів дають квадрат діагоналі.",
+          "labels": {
+            "caption": "64 + 36 = 100. Корінь — 10 м."
+          }
+        },
+        "ru": {
+          "title": "Пифагор видит короткий путь",
+          "body": "Квадраты катетов дают квадрат диагонали.",
+          "labels": {
+            "caption": "64 + 36 = 100. Корень — 10 м."
+          }
+        },
+        "en": {
+          "title": "Pythagoras finds the shortcut",
+          "body": "The squared legs add to the squared diagonal.",
+          "labels": {
+            "caption": "64 + 36 = 100. The root is 10 m."
+          }
+        }
+      }
+    },
+    {
+      "id": "04_compare",
+      "duration_s": 6.5,
+      "formula": "14 - 10 = 4",
+      "visual": {
+        "template": "compare_bars",
+        "params": {
+          "items": [
+            {
+              "id": "via_b",
+              "value": "14",
+              "color": "warning"
+            },
+            {
+              "id": "direct",
+              "value": "10",
+              "color": "positive"
+            }
+          ],
+          "unit": " m"
+        }
+      },
+      "cues": [
+        {
+          "id": "savings",
+          "target": "formula",
+          "at_s": 2.4
+        }
+      ],
+      "translations": {
+        "uk": {
+          "title": "На 4 метри коротше",
+          "body": "Довжина шляху м’яча на цій схемі.",
+          "labels": {
+            "via_b": "Два паси через B",
+            "direct": "Один пас напряму"
+          }
+        },
+        "ru": {
+          "title": "На 4 метра короче",
+          "body": "Длина пути мяча на этой схеме.",
+          "labels": {
+            "via_b": "Два паса через B",
+            "direct": "Один пас напрямую"
+          }
+        },
+        "en": {
+          "title": "A 4-metre shortcut",
+          "body": "Ball travel distance in this diagram.",
+          "labels": {
+            "via_b": "Two passes via B",
+            "direct": "One direct pass"
+          }
+        }
+      }
+    },
+    {
+      "id": "05_challenge",
+      "duration_s": 8,
+      "formula": "\\sqrt{5^2+12^2}=13",
+      "visual": {
+        "template": "challenge_card",
+        "params": {
+          "answer_label": "answer",
+          "limit_label": "limit"
+        }
+      },
+      "cues": [
+        {
+          "id": "answer",
+          "target": "answer",
+          "at_s": 4
+        },
+        {
+          "id": "formula",
+          "target": "formula",
+          "at_s": 4
+        }
+      ],
+      "translations": {
+        "uk": {
+          "title": "Твій хід",
+          "body": "Катети — 5 і 12 м. Скільки метрів навскіс?",
+          "labels": {
+            "answer": "13 м замість 17 м через кут",
+            "limit": "Рахуємо шлях у площині; захисників і дугу пасу не враховано."
+          }
+        },
+        "ru": {
+          "title": "Твой ход",
+          "body": "Катеты — 5 и 12 м. Сколько метров наискосок?",
+          "labels": {
+            "answer": "13 м вместо 17 м через угол",
+            "limit": "Считаем путь в плоскости; защитники и дуга паса не учтены."
+          }
+        },
+        "en": {
+          "title": "Your turn",
+          "body": "The legs are 5 and 12 m. How long is the diagonal?",
+          "labels": {
+            "answer": "13 m instead of 17 m via the corner",
+            "limit": "Planar paths only; defenders and pass arcs are excluded."
+          }
+        }
+      }
+    }
+  ]
+}

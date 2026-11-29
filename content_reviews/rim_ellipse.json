@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "topic": "rim_ellipse",
+  "script_sha256": "42f45685e780ec6074b73ed0b2df2377cb77fa5c63f9c0e1e1719a2f781937b5",
+  "scene_file": "src/math_books/rim_ellipse_scene.py",
+  "scene_sha256": "6eda480b53fd0dbb0c55e5bf3459cacedea4baae55de625cdca1694503911961",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": 12,
+    "learning_objective": "Explain how the projected minor axis of a circular basketball rim shrinks as b = D * sin(alpha) with entry angle alpha, why a 30 deg flat shot cannot swish cleanly (22.5 cm < 24 cm), and why 45 deg opens a ~31.8 cm target window.",
+    "prerequisites": [
+      "Circle diameter and ellipse projection intuition",
+      "Basic sine values: sin(30 deg) = 1/2, sin(45 deg) ≈ 0.707"
+    ],
+    "assumptions": [
+      "FIBA standard inner rim diameter D = 45 cm and size-7 basketball diameter d = 24 cm",
+      "Straight-line entry projection at angle alpha to the horizontal rim plane (b = D * sin(alpha))",
+      "Clean swish condition requires b >= d (no rim contact)"
+    ],
+    "limitations": [
+      "A ball entering below 32.2 deg can still score via rim or backboard bounce; only a clean contactless swish is geometrically impossible",
+      "Real trajectories curve downward across the rim plane and rim metal has finite thickness (~2 cm)",
+      "Very steep arcs (>60 deg) require higher release speed and longer flight time, increasing sensitivity to release errors"
+    ],
+    "challenge": "Find the minimum entry angle alpha_min where a 24 cm basketball barely clears a 45 cm rim without contact: arcsin(24/45) ≈ 32.2 deg. Pause before revealing the answer.",
+    "expected_learning": "The learner visualizes the rim from the ball's perspective as a compressed ellipse b = 45*sin(alpha), verifies 45*0.5 = 22.5 < 24 at 30 deg, and connects higher shooting arc (~45 deg) to a wider effective target."
+  },
+  "sources": [
+    {
+      "id": "fontanella-physics-basketball",
+      "kind": "textbook",
+      "title": "John J. Fontanella, The Physics of Basketball (Johns Hopkins University Press)",
+      "url": "https://www.press.jhu.edu/books/title/8631/physics-basketball",
+      "locator": "Shooting arc, entry angle, and effective rim opening b = D * sin(alpha) (~32 deg minimum clean swish angle)."
+    },
+    {
+      "id": "fiba-equipment",
+      "kind": "primary",
+      "title": "FIBA Official Basketball Rules — Basketball Equipment",
+      "url": "https://www.fiba.basketball/documents",
+      "locator": "Inner ring diameter 450 mm (45 cm); size 7 basketball circumference 749–780 mm (~24 cm diameter)."
+    }
+  ],
+  "math_checks": [
+    {
+      "id": "opening_30_deg",
+      "kind": "sympy_formula_eval",
+      "formula": "D * sin(pi / 6)",
+      "values": {
+        "D": "45"
+      },
+      "expected": "45/2"
+    },
+    {
+      "id": "opening_45_deg",
+      "kind": "sympy_formula_eval",
+      "formula": "D * sin(pi / 4)",
+      "values": {
+        "D": "45"
+      },
+      "expected": "45*sqrt(2)/2"
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Create a concrete visual paradox: from above, a 45 cm rim holds almost two 24 cm balls (45/24 = 1.875), yet flat shots hit the rim.",
+      "claims": [
+        {
+          "statement": "A 45 cm inner rim diameter is 1.875 times a 24 cm size-7 basketball diameter, so almost two balls fit side-by-side from above.",
+          "script_quote": "кольцо почти в два раза шире, чем мяч.",
+          "kind": "mathematical",
+          "source_ids": [
+            "fiba-equipment"
+          ],
+          "math_check_ids": [],
+          "reasoning": "45 / 24 = 15 / 8 = 1.875 < 2, accurately described as 'almost two' rather than 'two full balls'.",
+          "proof": "Exact ratio D/d = 45/24 = 15/8 = 1.875, which is nearly 2."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_perspective",
+      "teaching_role": "Reframe perspective from player's view to ball's-eye view: a circle viewed at entry angle alpha projects to an ellipse with minor axis b = D * sin(alpha).",
+      "claims": [
+        {
+          "statement": "Under orthogonal projection along a straight entry trajectory at angle alpha to the rim plane, the circular opening projects to an ellipse with minor axis b = 45 * sin(alpha).",
+          "script_quote": "Ты смотришь с паркета и видишь круг, а летящий мяч видит узкий эллипс. Чем ниже траектория, тем сильнее сжимается это окно — ровно по закону синуса угла входа.",
+          "kind": "model",
+          "source_ids": [
+            "fontanella-physics-basketball"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Standard right-triangle orthographic projection of a diameter perpendicular to the tilt axis gives b = D * sin(alpha)."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_flat_trap",
+      "teaching_role": "Evaluate b at 30 deg (22.5 cm < 24 cm) to prove why a contactless swish is geometrically impossible at a flat 30 deg entry.",
+      "claims": [
+        {
+          "statement": "At alpha = 30 deg, sin(30 deg) = 1/2 so b = 45 * 0.5 = 22.5 cm, which is strictly smaller than the 24 cm ball diameter.",
+          "script_quote": "Чистое попадание без касания кольца здесь физически невозможно.",
+          "kind": "mathematical",
+          "source_ids": [
+            "fontanella-physics-basketball",
+            "fiba-equipment"
+          ],
+          "math_check_ids": [
+            "opening_30_deg"
+          ],
+          "reasoning": "SymPy check confirms 45 * sin(pi/6) = 45/2 = 22.5 < 24, so a clean swish without touching the rim cannot occur."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_optimal_arc",
+      "teaching_role": "Show that raising the entry angle to 45 deg opens the gap to ~31.8 cm (+7.8 cm margin) and explain the release-error trade-off against overly steep arcs.",
+      "claims": [
+        {
+          "statement": "At alpha = 45 deg, b = 45 * sqrt(2)/2 ≈ 31.82 cm, providing ~7.8 cm clearance over a 24 cm ball; steeper arcs increase flight time and sensitivity to release errors.",
+          "script_quote": "Теперь поднимем дугу до сорока пяти градусов. Окно раскрывается почти до тридцати двух сантиметров — появляется щедрый запас на ошибку. А почему не кидать ещё круче? Слишком высокая дуга летит дольше, и любая неточность руки сильнее уводит мяч от цели.",
+          "kind": "mathematical",
+          "source_ids": [
+            "fontanella-physics-basketball"
+          ],
+          "math_check_ids": [
+            "opening_45_deg"
+          ],
+          "reasoning": "SymPy check confirms 45*sin(pi/4) = 45*sqrt(2)/2 ≈ 31.82 cm; trade-off matches Fontanella's optimal ~45–50 deg arc analysis."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_challenge",
+      "teaching_role": "Ask the viewer to invert b = 45 * sin(alpha) = 24 to find the minimum clean swish angle (~32.2 deg) and state the straight-line model limitation.",
+      "claims": [
+        {
+          "statement": "Solving 45 * sin(alpha_min) = 24 gives alpha_min = arcsin(8/15) ≈ 32.23 deg; real shots can still score via backboard/rim bounce.",
+          "script_quote": "При каком самом маленьком угле входа наш мяч впервые пройдёт в кольцо без касания? Пауза! Ответ — около тридцати двух градусов. Помни: это идеальная модель без отскока от щита",
+          "kind": "mathematical",
+          "source_ids": [
+            "fontanella-physics-basketball"
+          ],
+          "math_check_ids": [],
+          "reasoning": "arcsin(24/45) = arcsin(8/15) ≈ 32.23 deg, accurately rounded to 'около тридцати двух градусов', with explicit bounce limitation.",
+          "proof": "45 * sin(alpha_min) = 24 <=> sin(alpha_min) = 24/45 = 8/15 ≈ 0.5333 => alpha_min = arcsin(8/15) ≈ 32.23 deg."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-27",
+      "verdict": "approved",
+      "dossier_sha256": "c4abcbfa142a44ed8102e426d8135081a59ddf531c6e6e0c4a3fb6b6d300f0aa",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "FIBA dimensions (45 cm rim, ~24 cm size-7 ball) and Fontanella's effective-opening projection b = D*sin(alpha) directly support all claims."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "SymPy exact checks verify 45*sin(pi/6) = 45/2 = 22.5 cm (< 24 cm) and 45*sin(pi/4) = 45*sqrt(2)/2 ≈ 31.82 cm; arcsin(24/45) ≈ 32.23 deg."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Explicitly restricts the impossibility claim to contactless clean swishes, notes rim/backboard bounces in Scene 5, and explains the steep-arc control trade-off in Scene 4."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "Correctly states 'almost two balls' (45/24 = 1.875) instead of 'two balls fit' and frames the 32 deg threshold as an idealized straight-line entry model."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-27",
+      "verdict": "approved",
+      "dossier_sha256": "c4abcbfa142a44ed8102e426d8135081a59ddf531c6e6e0c4a3fb6b6d300f0aa",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "Tailored to a 12-year-old basketball player; builds visual intuition for sine via an opening/closing ellipse before showing equations."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Every scene advances the core insight connecting entry angle alpha, projected ellipse width b = 45*sin(alpha), and shooting arc."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "Audio and visuals are complementary (Mayer modality principle): narration explains point-of-view intuition and court trade-offs while visuals show exact geometry and live ellipse morphing."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "Scene 5 asks the viewer to find the minimum clean swish angle with an explicit pause and word-synchronized reveal of arcsin(24/45) ≈ 32.2 deg."
+        }
+      }
+    }
+  }
+}

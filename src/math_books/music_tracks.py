@@ -495,3 +495,39 @@ def render_music_bed(track_path: Path, out_wav: Path, duration_s: float) -> floa
     ]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=60)
     return wav_duration(out_wav)
+
+
+def mix_voiceover_with_music(
+    voice_wav: Path,
+    track_path: Path,
+    out_wav: Path,
+    *,
+    gain_db: float = -16.0,
+) -> float:
+    """Mix a 24 kHz mono voiceover WAV with a looped, faded, quiet background music bed."""
+    if not (-60.0 <= gain_db <= -6.0):
+        raise ValueError(f"Background music gain_db must be in [-60, -6], got {gain_db}")
+    with wave.open(str(voice_wav), "rb") as vf:
+        nch, sw, fr = vf.getnchannels(), vf.getsampwidth(), vf.getframerate()
+        voice_pcm = np.frombuffer(vf.readframes(vf.getnframes()), dtype=np.int16).astype(np.float64)
+    if nch != 1 or sw != 2:
+        raise ValueError(f"Expected mono 16-bit PCM voiceover WAV, got channels={nch}, width={sw}")
+    duration_s = len(voice_pcm) / float(fr)
+    with tempfile.TemporaryDirectory(dir=out_wav.parent) as tmp:
+        bed_wav = Path(tmp) / "bg_bed.wav"
+        render_music_bed(track_path, bed_wav, duration_s)
+        with wave.open(str(bed_wav), "rb") as bf:
+            bed_pcm = np.frombuffer(bf.readframes(bf.getnframes()), dtype=np.int16).astype(np.float64)
+    if len(bed_pcm) < len(voice_pcm):
+        bed_pcm = np.pad(bed_pcm, (0, len(voice_pcm) - len(bed_pcm)))
+    else:
+        bed_pcm = bed_pcm[: len(voice_pcm)]
+    gain = 10.0 ** (gain_db / 20.0)
+    mixed = np.clip(voice_pcm + bed_pcm * gain, -32768.0, 32767.0).astype(np.int16)
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(out_wav), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(fr)
+        out.writeframes(mixed.tobytes())
+    return wav_duration(out_wav)

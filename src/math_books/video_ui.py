@@ -21,6 +21,7 @@ from manim import (
     Arc,
     Circle,
     Line,
+    Mobject,
     Rectangle,
     RoundedRectangle,
     Scene,
@@ -28,6 +29,8 @@ from manim import (
     VGroup,
     config,
 )
+
+from math_books.topics import project_root
 
 FONT = "DejaVu Sans"
 BG_COLOR = "#0D1B2A"
@@ -187,7 +190,7 @@ def make_caption(text: str, y: float = -5.4, color: str = WHITE) -> VGroup:
 
 
 def make_basketball(radius: float = 0.42) -> VGroup:
-    """Create a stylized basketball icon."""
+    """Create a stylized vector basketball icon (kept for legacy scenes)."""
     ball = Circle(
         radius=radius,
         fill_color=ACCENT_ORANGE,
@@ -204,6 +207,56 @@ def make_basketball(radius: float = 0.42) -> VGroup:
         RIGHT * radius * 0.65
     )
     return VGroup(ball, h_line, v_line, arc1, arc2)
+
+
+DEFAULT_BASKETBALL_IMAGE_ID = "basketball_ball"
+DEFAULT_BASKETBALL_IMAGE = "assets/images/basketball_ball.png"
+
+
+def make_basketball_sprite(diameter: float = 1.2, *, z_index: float = 10.0) -> Mobject:
+    """Create the default transparent PNG basketball sprite scaled for any scene.
+
+    Uses ``assets/images/basketball_ball.png`` and sets ``z_index`` above curves/axes
+    (default ``10.0``) so trajectories stay cleanly behind the ball. Group with ``Group``
+    (never ``VGroup``) because ``ImageMobject`` is not a ``VMobject``.
+    """
+    from manim import ImageMobject
+
+    from math_books.image_assets import resolve_image_asset
+
+    asset_path, _ = resolve_image_asset(project_root(), DEFAULT_BASKETBALL_IMAGE_ID)
+    sprite = ImageMobject(str(asset_path)).scale_to_fit_width(diameter)
+    sprite.set_z_index(z_index)
+    return sprite
+
+
+def spin_along_path(
+    scene: Scene,
+    sprite: Mobject,
+    path: Mobject,
+    *,
+    run_time: float = 1.3,
+    turns: float = 1.1,
+    direction: str = "cw",
+) -> None:
+    """Move ``sprite`` along ``path`` while smoothly spinning clockwise (``cw``) or counterclockwise (``ccw``)."""
+    from manim import MoveAlongPath
+
+    if direction not in {"cw", "ccw"}:
+        raise ValueError(f"direction must be 'cw' or 'ccw', got {direction!r}")
+    if run_time <= 0:
+        raise ValueError(f"run_time must be positive, got {run_time}")
+    sign = -1.0 if direction == "cw" else 1.0
+    angular_speed = sign * 2.0 * np.pi * turns / run_time
+
+    def _spin(mob: Mobject, dt: float) -> None:
+        mob.rotate(angular_speed * dt)
+
+    sprite.add_updater(_spin)
+    try:
+        scene.play(MoveAlongPath(sprite, path), run_time=run_time)
+    finally:
+        sprite.remove_updater(_spin)
 
 
 def make_half_court(center_y: float = 0.8) -> VGroup:

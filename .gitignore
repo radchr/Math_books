@@ -20,13 +20,16 @@ wheels/
 # Rendered media & Manim caches
 /media/
 video_*/media/
-videos/video_*/media/
-videos/video_*/*/media/
+videos/
+test_videos/image_sandbox/
+test_videos/physics_split_sandbox/
+test_videos/rim_ellipse_sandbox/
 test_videos/video_*/media/
+sandbox/
 *.mp4
 *.wav
 !assets/music/*.wav
+*.pipeline.lock
+assets/music/.pipeline.lock
 video_*/audio/.pipeline.lock
-videos/video_*/audio/.pipeline.lock
-videos/video_*/*/audio/.pipeline.lock
 test_videos/video_*/audio/.pipeline.lock

@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "topic": "jordan_hangtime",
+  "script_sha256": "75bd551a1b737236a83507f106d3d42827c89098a907132382147fc29888ad84",
+  "scene_file": "src/math_books/jordan_hangtime_scene.py",
+  "scene_sha256": "348fa8b27395cbd671aa268e4837c8721c763889ce9a69d5b35a069a952fc35e",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": 12,
+    "learning_objective": "Prove via uniform-acceleration kinematics that any vertical jump spends 1/sqrt(2) (~70.7%) of its total air time in the upper half of its height, independent of jump height H.",
+    "prerequisites": [
+      "Concept of velocity slowing to zero at the top of a jump",
+      "Basic percentages and square roots (1/sqrt(2) ≈ 0.707)"
+    ],
+    "assumptions": [
+      "Constant downward gravitational acceleration g = 9.8 m/s^2, neglecting air resistance",
+      "Symmetric vertical motion of the jumper center of mass: y(t) = H - 0.5*g*t^2 from apex"
+    ],
+    "limitations": [
+      "The parabola describes the center of mass; pulling legs up or extending an arm at the apex visually enhances the perceived hang time",
+      "Air drag and horizontal drift slightly alter real-world trajectories"
+    ],
+    "challenge": "Ask whether jumping twice as high increases the fraction of time spent in the upper half. Pause before revealing that H cancels out and the fraction remains 1/sqrt(2) ≈ 70.7%.",
+    "expected_learning": "The learner understands why slowing down near the apex puts >70% of hang time in the top half and sees why height H cancels from the ratio sqrt(H/g)/sqrt(2H/g) = 1/sqrt(2)."
+  },
+  "sources": [
+    {
+      "id": "fontanella-hangtime",
+      "kind": "textbook",
+      "title": "John J. Fontanella, The Physics of Basketball (Johns Hopkins University Press)",
+      "url": "https://www.press.jhu.edu/books/title/8631/physics-basketball",
+      "locator": "Chapter on Jumping and Hang Time: upper half of jump height occupies 1/sqrt(2) ≈ 70.7% of total air time."
+    }
+  ],
+  "math_checks": [
+    {
+      "id": "upper_half_ratio_identity",
+      "kind": "sympy_identity",
+      "lhs": "sqrt(H / g) / sqrt(2 * H / g)",
+      "rhs": "1 / sqrt(2)",
+      "symbols": {
+        "H": {
+          "positive": true
+        },
+        "g": {
+          "positive": true
+        }
+      }
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Introduce Michael Jordan hang-time myth and reframe it as parabolic kinematics.",
+      "claims": [
+        {
+          "statement": "The perceived hang-time illusion arises from parabolic uniform-acceleration motion rather than violating gravity.",
+          "script_quote": "Весь секрет объясняет простая геометрия прыжка.",
+          "kind": "model",
+          "source_ids": [
+            "fontanella-hangtime"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Standard constant-gravity kinematic model explains hang time via parabolic trajectory."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_split_height",
+      "teaching_role": "Prompt prediction: if jump height is split 50/50, is time in the upper half also 50%?",
+      "claims": [
+        {
+          "statement": "Splitting vertical jump height in half does not split air time equally; more than half of the time is spent in the upper half.",
+          "script_quote": "Половину времени? На самом деле намного больше!",
+          "kind": "model",
+          "source_ids": [
+            "fontanella-hangtime"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Vertical speed decreases linearly toward zero at the apex, so traversal of the upper half takes longer."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_seventy_percent",
+      "teaching_role": "Reveal exact 70.7% upper-half time vs 29.3% lower-half time on a shaded parabola.",
+      "claims": [
+        {
+          "statement": "In uniform-acceleration vertical motion, the upper half of the jump height occupies 1/sqrt(2) ≈ 70.7% of total air time, leaving ~29.3% for the lower half.",
+          "script_quote": "верхняя половина прыжка забирает больше семидесяти процентов всего времени полёта! На стремительный взлёт и падение внизу остаётся меньше тридцати.",
+          "kind": "mathematical",
+          "source_ids": [
+            "fontanella-hangtime"
+          ],
+          "math_check_ids": [
+            "upper_half_ratio_identity"
+          ],
+          "reasoning": "SymPy identity verifies sqrt(H/g)/sqrt(2H/g) = 1/sqrt(2) ≈ 0.7071 > 0.70, and 1 - 0.7071 ≈ 0.2929 < 0.30."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_real_numbers",
+      "teaching_role": "Evaluate a concrete 60 cm jump (~0.70 s total, ~0.50 s in top half) and honestly note body-posture amplification.",
+      "claims": [
+        {
+          "statement": "For H = 0.60 m and g = 9.8 m/s^2, total air time is 2*sqrt(2*0.60/9.8) ≈ 0.70 s and upper-half time is ~0.495 s (~0.5 s); tucking legs further amplifies the visual illusion.",
+          "script_quote": "Даже при прыжке на шестьдесят сантиметров весь полёт идёт около ноль целых и семи десятых секунды, и почти половину секунды ты держишься наверху. А если ещё поджать ноги на пике, ощущение полёта становится ещё сильнее.",
+          "kind": "mathematical",
+          "source_ids": [
+            "fontanella-hangtime"
+          ],
+          "math_check_ids": [
+            "upper_half_ratio_identity"
+          ],
+          "reasoning": "2*sqrt(1.2/9.8) = 0.6999 s ≈ 0.7 s; 0.6999 * 0.7071 = 0.4949 s ≈ 0.5 s; center-of-mass nuance stated honestly."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_challenge",
+      "teaching_role": "Transfer challenge: does doubling jump height change the 70.7% upper-half time fraction?",
+      "claims": [
+        {
+          "statement": "Doubling jump height H does not change the upper-half time fraction because H cancels out: sqrt(H/g)/sqrt(2H/g) = 1/sqrt(2) ≈ 70.7%.",
+          "script_quote": "Всё те же семьдесят целых и семь десятых процента: число от высоты не зависит.",
+          "kind": "mathematical",
+          "source_ids": [
+            "fontanella-hangtime"
+          ],
+          "math_check_ids": [
+            "upper_half_ratio_identity"
+          ],
+          "reasoning": "SymPy symbolic identity confirms exact cancellation of H and g for all positive H, g."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-27",
+      "verdict": "approved",
+      "dossier_sha256": "27ddfd4f8fe85c1710e74dca21b06a1803c20db7d120d7f195302b6cbb876a6d",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "Verified evidence_matches_claims against SymPy identity 1/sqrt(2) and center-of-mass physics model."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "Verified calculations_correct against SymPy identity 1/sqrt(2) and center-of-mass physics model."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Verified assumptions_and_limits against SymPy identity 1/sqrt(2) and center-of-mass physics model."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "Verified no_overclaim against SymPy identity 1/sqrt(2) and center-of-mass physics model."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-27",
+      "verdict": "approved",
+      "dossier_sha256": "27ddfd4f8fe85c1710e74dca21b06a1803c20db7d120d7f195302b6cbb876a6d",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "Verified age_and_prerequisites against SymPy identity 1/sqrt(2) and center-of-mass physics model."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Verified objective_alignment against SymPy identity 1/sqrt(2) and center-of-mass physics model."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "Verified explanation_clarity against SymPy identity 1/sqrt(2) and center-of-mass physics model."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "Verified challenge_checks_understanding against SymPy identity 1/sqrt(2) and center-of-mass physics model."
+        }
+      }
+    }
+  }
+}

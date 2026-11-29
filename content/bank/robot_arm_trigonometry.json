@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "id": "robot_arm_trigonometry",
+  "status": "draft",
+  "domain": "geometry",
+  "theme": "science_lab",
+  "audience": {
+    "min_age": 12,
+    "max_age": 16
+  },
+  "tags": [
+    "geometry",
+    "trigonometry",
+    "robotics",
+    "kinematics",
+    "physics_split",
+    "music_only"
+  ],
+  "title": {
+    "uk": "Як тригонометрія керує рукою робота",
+    "ru": "Как тригонометрия управляет рукой робота",
+    "en": "How Trigonometry Controls a Robot Arm"
+  },
+  "summary": "2-link planar robot arm forward kinematics using synchronized physics_split (L1=2, L2=1.5, theta1=30 deg, theta2=60 deg -> y = 1 + 1.5 = 2.5 m).",
+  "source": {
+    "title": "Modern Robotics: Mechanics, Planning, and Control (Lynch & Park)",
+    "locator": "Chapter 4: Forward Kinematics of a 2R Planar Robot Arm",
+    "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+  },
+  "core_concept": {
+    "model": "x = L1*cos(t1) + L2*cos(t1+t2), y = L1*sin(t1) + L2*sin(t1+t2). For L1=2, L2=1.5, t1=30°, t2=60°: x = sqrt(3) ≈ 1.73, y = 2*0.5 + 1.5*1 = 2.5.",
+    "templates_used": [
+      "hook_choice",
+      "physics_split",
+      "equation_morph",
+      "challenge_card"
+    ]
+  },
+  "alt_hooks": [
+    {
+      "uk": "Навіщо вчити синус і косинус? Без них робот промахнеться повз деталь!",
+      "ru": "Зачем учить синус и косинус? Без них робот промахнётся мимо детали!",
+      "en": "Why learn sine and cosine? Without them a robot arm misses its target!"
+    }
+  ],
+  "lesson_draft": {
+    "schema_version": 1,
+    "topic": "robot_arm_trigonometry",
+    "domain": "core",
+    "theme": "science_lab",
+    "audio_mode": "music_only",
+    "music_track": "calm_science",
+    "scenes": [
+      {
+        "id": "01_hook",
+        "duration_s": 5.0,
+        "visual": {
+          "template": "hook_choice",
+          "params": {
+            "option_a": "opt_sum",
+            "option_b": "opt_trig",
+            "value_a": "3.5 m",
+            "value_b": "2.5 m"
+          }
+        },
+        "translations": {
+          "uk": {
+            "title": "Куди дістане рука робота?",
+            "body": "Ланки 2 м (30°) і 1.5 м (+60°). Яка висота кінчика руки?",
+            "labels": {
+              "opt_sum": "Просто 2 + 1.5 = 3.5 м",
+              "opt_trig": "Через синуси: 2.5 м"
+            }
+          },
+          "ru": {
+            "title": "Куда достанет рука робота?",
+            "body": "Звенья 2 м (30°) и 1.5 м (+60°). Какова высота кончика руки?",
+            "labels": {
+              "opt_sum": "Просто 2 + 1.5 = 3.5 м",
+              "opt_trig": "Через синусы: 2.5 м"
+            }
+          },
+          "en": {
+            "title": "Where Does the Robot Hand Reach?",
+            "body": "Links 2 m (30°) and 1.5 m (+60°). What is the tip height?",
+            "labels": {
+              "opt_sum": "Simply 2 + 1.5 = 3.5 m",
+              "opt_trig": "Via sine: 2.5 m"
+            }
+          }
+        }
+      },
+      {
+        "id": "02_split",
+        "duration_s": 6.5,
+        "formula": "y = L_1\\sin\\theta_1 + L_2\\sin(\\theta_1 + \\theta_2)",
+        "visual": {
+          "template": "physics_split",
+          "params": {
+            "mode": "robot_arm",
+            "l1": "2",
+            "l2": "1.5",
+            "theta1_deg": "30",
+            "theta2_deg": "60",
+            "stage_label": "st_lbl",
+            "graph_label": "gr_lbl",
+            "caption_label": "cap_lbl"
+          }
+        },
+        "cues": [
+          {
+            "id": "show_graph",
+            "target": "graph",
+            "at_s": 1.6
+          },
+          {
+            "id": "show_formula",
+            "target": "formula",
+            "at_s": 3.4
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "Два суглоби = сума векторів",
+            "body": "Кожна ланка додає свою проєкцію по X і Y.",
+            "labels": {
+              "st_lbl": "2-ланкова рука: L1=2 м, L2=1.5 м",
+              "gr_lbl": "Координати кінчика при зміні кута θ2",
+              "cap_lbl": "Другий кут додається: θ1 + θ2 = 90°"
+            }
+          },
+          "ru": {
+            "title": "Два сустава = сумма векторов",
+            "body": "Каждое звено добавляет свою проекцию по X и Y.",
+            "labels": {
+              "st_lbl": "2-звенная рука: L1=2 м, L2=1.5 м",
+              "gr_lbl": "Координаты кончика при изменении угла θ2",
+              "cap_lbl": "Второй угол складывается: θ1 + θ2 = 90°"
+            }
+          },
+          "en": {
+            "title": "Two Joints = Vector Sum",
+            "body": "Each link adds its own X and Y projection.",
+            "labels": {
+              "st_lbl": "2-link arm: L1=2 m, L2=1.5 m",
+              "gr_lbl": "Tip coordinates as joint angle θ2 sweeps",
+              "cap_lbl": "Joint angles accumulate: θ1 + θ2 = 90°"
+            }
+          }
+        }
+      },
+      {
+        "id": "03_formula",
+        "duration_s": 6.0,
+        "visual": {
+          "template": "equation_morph",
+          "params": {
+            "steps": [
+              {
+                "tex": "y = 2\\sin 30^\\circ + 1.5\\sin 90^\\circ",
+                "note_label": "n1"
+              },
+              {
+                "tex": "y = 2(0.5) + 1.5(1)",
+                "note_label": "n2"
+              },
+              {
+                "tex": "y = 1 + 1.5 = 2.5",
+                "note_label": "n3"
+              }
+            ],
+            "result_label": "res"
+          }
+        },
+        "cues": [
+          {
+            "id": "step_two",
+            "target": "step_2",
+            "at_s": 1.8
+          },
+          {
+            "id": "step_three",
+            "target": "step_3",
+            "at_s": 3.6
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "Точний розрахунок у голові",
+            "body": "sin(30°) = 0.5, а sin(90°) = 1 — без калькулятора.",
+            "labels": {
+              "n1": "Підставляємо довжини та кути 30° і 30°+60°",
+              "n2": "Табличні значення синусів",
+              "n3": "Точна висота захвату робота",
+              "res": "Висота y = 2.5 м"
+            }
+          },
+          "ru": {
+            "title": "Точный расчёт в уме",
+            "body": "sin(30°) = 0.5, а sin(90°) = 1 — без калькулятора.",
+            "labels": {
+              "n1": "Подставляем длины и углы 30° и 30°+60°",
+              "n2": "Табличные значения синусов",
+              "n3": "Точная высота захвата робота",
+              "res": "Высота y = 2.5 м"
+            }
+          },
+          "en": {
+            "title": "Exact Mental Calculation",
+            "body": "sin(30°) = 0.5 and sin(90°) = 1 — no calculator needed.",
+            "labels": {
+              "n1": "Plug in lengths and angles 30° and 30°+60°",
+              "n2": "Exact sine values",
+              "n3": "Exact robot gripper height",
+              "res": "Height y = 2.5 m"
+            }
+          }
+        }
+      },
+      {
+        "id": "04_challenge",
+        "duration_s": 5.5,
+        "formula": "x = 2\\cos 30^\\circ + 1.5\\cos 90^\\circ = \\sqrt{3} \\approx 1.73",
+        "visual": {
+          "template": "challenge_card",
+          "params": {
+            "answer_label": "ans",
+            "limit_label": "lim"
+          }
+        },
+        "cues": [
+          {
+            "id": "reveal_ans",
+            "target": "answer",
+            "at_s": 2.8
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "А яка координата X?",
+            "body": "Чому дорівнює горизонтальний виліт x, якщо cos(90°) = 0?",
+            "labels": {
+              "ans": "x = 2·cos(30°) + 0 = √3 ≈ 1.73 м",
+              "lim": "Плоска 2D-модель жорстких ланок без люфтів і прогинів"
+            }
+          },
+          "ru": {
+            "title": "А какая координата X?",
+            "body": "Чему равен горизонтальный вылет x, если cos(90°) = 0?",
+            "labels": {
+              "ans": "x = 2·cos(30°) + 0 = √3 ≈ 1.73 м",
+              "lim": "Плоская 2D-модель жёстких звеньев без люфтов и прогибов"
+            }
+          },
+          "en": {
+            "title": "What About X?",
+            "body": "What is the horizontal reach x when cos(90°) = 0?",
+            "labels": {
+              "ans": "x = 2·cos(30°) + 0 = √3 ≈ 1.73 m",
+              "lim": "Planar 2D rigid-link model ignoring joint backlash and flex"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -156,7 +156,7 @@ class TestVideoBuilder(unittest.TestCase):
             self.assertTrue((root / topic.scene_file).exists(), f"Missing scene file for {key}")
             mod = importlib.import_module(topic.tts_module)
             self.assertTrue(hasattr(mod, "SCENES"), f"Missing SCENES in {topic.tts_module}")
-            self.assertEqual(len(mod.SCENES), 5)
+            self.assertGreaterEqual(len(mod.SCENES), 5)
 
     def test_cli_parser_subcommands(self) -> None:
         parser = build_parser()

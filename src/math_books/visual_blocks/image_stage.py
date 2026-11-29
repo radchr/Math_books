@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from math_books.themes import CONTENT_MAX_WIDTH, VisualTheme
+from math_books.themes import CONTENT_MAX_WIDTH, VisualTheme, validate_color_role
 from math_books.topics import project_root
 from math_books.visual_blocks import (
     VisualBlockSpec,
@@ -17,6 +17,7 @@ from math_books.visual_blocks import (
 )
 
 _ALLOWED_EXTENSIONS = {".svg", ".png", ".jpg", ".jpeg"}
+_ALLOWED_FRAMES = frozenset({"none", "rounded", "circle"})
 
 
 def _resolve_asset(relative: str) -> Path:
@@ -44,12 +45,19 @@ def validate_params(params: Mapping[str, Any], translations: Mapping[str, Mappin
         if not isinstance(caption_key, str) or not caption_key.strip():
             raise ValueError(f"{context}: caption_label must be a non-empty string when provided")
         require_localized_label(translations, caption_key, context)
+    frame = params.get("frame", "none")
+    if not isinstance(frame, str) or frame not in _ALLOWED_FRAMES:
+        raise ValueError(f"{context}: image_stage frame must be one of {sorted(_ALLOWED_FRAMES)}")
+    if "border_role" in params:
+        validate_color_role(params["border_role"], f"{context}.border_role")
 
 
 def build(theme: VisualTheme, _language: str, row: Mapping[str, Any]) -> dict[str, Any]:
-    from manim import DOWN, UP, ImageMobject, MathTex, RoundedRectangle, SVGMobject, Text, VGroup
+    from manim import DOWN, UP, Circle, Group, ImageMobject, MathTex, RoundedRectangle, SVGMobject, Text, VGroup
 
     params = row["visual"]["params"]
+    frame_style = params.get("frame", "none")
+    border_color = theme.color_for(params.get("border_role", "primary"))
     title = Text(row["title"], font=theme.font, font_size=38, weight="BOLD", color=theme.secondary)
     if title.width > CONTENT_MAX_WIDTH:
         title.scale_to_fit_width(CONTENT_MAX_WIDTH)
@@ -65,14 +73,40 @@ def build(theme: VisualTheme, _language: str, row: Mapping[str, Any]) -> dict[st
 
     asset_path = _resolve_asset(params["image"])
     if asset_path.suffix.lower() == ".svg":
-        diagram: Any = SVGMobject(str(asset_path))
+        raw_diagram: Any = SVGMobject(str(asset_path))
     else:
-        diagram = ImageMobject(str(asset_path))
-    if diagram.width > 6.8:
-        diagram.scale_to_fit_width(6.8)
-    if diagram.height > 4.4:
-        diagram.scale_to_fit_height(4.4)
-    diagram.move_to(UP * 0.7)
+        raw_diagram = ImageMobject(str(asset_path))
+    max_w = 6.2 if frame_style != "none" else 6.8
+    max_h = 4.0 if frame_style != "none" else 4.4
+    if raw_diagram.width > max_w:
+        raw_diagram.scale_to_fit_width(max_w)
+    if raw_diagram.height > max_h:
+        raw_diagram.scale_to_fit_height(max_h)
+    raw_diagram.move_to(UP * 0.7)
+
+    if frame_style == "circle":
+        radius = max(raw_diagram.width, raw_diagram.height) / 2
+        halo = Circle(
+            radius=radius + 0.16,
+            fill_color=theme.card_bg,
+            fill_opacity=0.88,
+            stroke_color=border_color,
+            stroke_width=4.0,
+        ).move_to(raw_diagram.get_center())
+        diagram: Any = Group(halo, raw_diagram)
+    elif frame_style == "rounded":
+        card = RoundedRectangle(
+            corner_radius=0.28,
+            width=raw_diagram.width + 0.36,
+            height=raw_diagram.height + 0.36,
+            fill_color=theme.card_bg,
+            fill_opacity=0.9,
+            stroke_color=border_color,
+            stroke_width=3.5,
+        ).move_to(raw_diagram.get_center())
+        diagram = Group(card, raw_diagram)
+    else:
+        diagram = raw_diagram
 
     objects: dict[str, Any] = {"title": title, "body": body, "diagram": diagram}
     if row.get("formula"):
@@ -126,6 +160,8 @@ def register() -> None:
             params_schema={
                 "image": "Project-relative path to a local .svg, .png, or .jpg diagram asset",
                 "caption_label": "Optional label key in translations.<lang>.labels for bottom caption card",
+                "frame": "Optional frame style: 'none' (default), 'rounded', or 'circle'",
+                "border_role": "Optional theme color role for the frame border (default: 'primary')",
             },
             validate_params=validate_params,
             build=build,

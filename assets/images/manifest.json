@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "images": [
+    {
+      "id": "basketball_ball",
+      "file": "basketball_ball.png",
+      "asset_path": "assets/images/basketball_ball.png",
+      "title": "Basketball (transparent PNG)",
+      "default_for": "basketball",
+      "source": "url",
+      "license": "CC BY-SA 3.0",
+      "author": "Wikimedia Commons",
+      "preset": "sticker_clean",
+      "tone": "original",
+      "crop": "top",
+      "width": 324,
+      "height": 327,
+      "sha256": "292c6f517329117608465cf46cfa806a25a50d362810a95fd7dbba5c00eeb48a",
+      "tags": [
+        "basketball",
+        "object",
+        "sports"
+      ],
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Basketball.png"
+    },
+    {
+      "id": "duncan_portrait",
+      "file": "duncan_portrait.png",
+      "asset_path": "assets/images/duncan_portrait.png",
+      "title": "Tim Duncan (Wikimedia Commons portrait)",
+      "source": "url",
+      "license": "CC BY-SA 2.0",
+      "author": "Wikimedia Commons",
+      "preset": "portrait_circle",
+      "tone": "original",
+      "crop": "top",
+      "width": 960,
+      "height": 960,
+      "sha256": "312c9e31e1b59e0eb6100538ef3b31df39c390379fbba6adcde489f0c8d83647",
+      "tags": [
+        "bank_shot",
+        "basketball",
+        "duncan",
+        "nba",
+        "portrait"
+      ],
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Tim_Duncan.jpg/1280px-Tim_Duncan.jpg"
+    },
+    {
+      "id": "euler_portrait",
+      "file": "euler_portrait.png",
+      "asset_path": "assets/images/euler_portrait.png",
+      "title": "Leonhard Euler (1753 portrait)",
+      "source": "url",
+      "license": "Public Domain",
+      "author": "Jakob Emanuel Handmann (Wikimedia Commons)",
+      "preset": "portrait_circle",
+      "tone": "warm_mono",
+      "crop": "top",
+      "width": 960,
+      "height": 960,
+      "sha256": "514421e4b671c57fa73aab15c0d9e98a49865d3fb9020a2dda0f279afc359177",
+      "tags": [
+        "euler",
+        "mathematician",
+        "portrait",
+        "scientist"
+      ],
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Leonhard_Euler_-_Jakob_Emanuel_Handmann_%28Kunstmuseum_Basel%29.jpg/1280px-Leonhard_Euler_-_Jakob_Emanuel_Handmann_%28Kunstmuseum_Basel%29.jpg"
+    },
+    {
+      "id": "jordan_portrait",
+      "file": "jordan_portrait.png",
+      "asset_path": "assets/images/jordan_portrait.png",
+      "title": "Michael Jordan (2014 portrait)",
+      "source": "url",
+      "license": "CC BY-SA 2.0",
+      "author": "Wikimedia Commons",
+      "preset": "portrait_circle",
+      "tone": "original",
+      "crop": "top",
+      "width": 398,
+      "height": 398,
+      "sha256": "50952652f56dabb6d534453919e8e8126be950720855d9b1ee0d2bda0733b176",
+      "tags": [
+        "basketball",
+        "jordan",
+        "nba",
+        "portrait"
+      ],
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Michael_Jordan_in_2014.jpg"
+    }
+  ]
+}

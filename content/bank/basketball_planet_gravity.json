@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "id": "basketball_planet_gravity",
+  "status": "draft",
+  "domain": "basketball",
+  "theme": "basketball_dark",
+  "audience": {
+    "min_age": 11,
+    "max_age": 15
+  },
+  "tags": [
+    "basketball",
+    "physics",
+    "gravity",
+    "kinematics",
+    "physics_split",
+    "music_only"
+  ],
+  "title": {
+    "uk": "Баскетбольний кидок на Землі, Марсі та Місяці",
+    "ru": "Баскетбольный бросок на Земле, Марсе и Луне",
+    "en": "Basketball Shot on Earth, Mars, and the Moon"
+  },
+  "summary": "Synchronized physics_split short comparing vertical basketball launch height h = v0^2 / (2g) on Earth (9.8), Mars (3.72), and the Moon (1.62 m/s^2).",
+  "source": {
+    "title": "NASA Planetary Fact Sheet & Classical Kinematics",
+    "locator": "Surface gravity values for Earth (9.80), Mars (3.72), Moon (1.62 m/s^2)",
+    "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "core_concept": {
+    "model": "h_max = v0^2 / (2g) with v0 = 10 m/s neglecting air drag: Earth ~5.1 m, Mars ~13.4 m, Moon ~30.9 m (~6x Earth).",
+    "templates_used": [
+      "hook_choice",
+      "physics_split",
+      "equation_morph",
+      "challenge_card"
+    ]
+  },
+  "alt_hooks": [
+    {
+      "uk": "Наскільки вище злетить м'яч, якщо зіграти в баскетбол на Місяці?",
+      "ru": "Насколько выше взлетит мяч, если сыграть в баскетбол на Луне?",
+      "en": "How much higher does a basketball fly on the Moon?"
+    }
+  ],
+  "lesson_draft": {
+    "schema_version": 1,
+    "topic": "basketball_planet_gravity",
+    "domain": "basketball",
+    "theme": "basketball_dark",
+    "audio_mode": "music_only",
+    "music_track": "energetic_stem",
+    "scenes": [
+      {
+        "id": "01_hook",
+        "duration_s": 5.0,
+        "visual": {
+          "template": "hook_choice",
+          "params": {
+            "option_a": "opt_2x",
+            "option_b": "opt_6x",
+            "value_a": "×2",
+            "value_b": "×6"
+          }
+        },
+        "translations": {
+          "uk": {
+            "title": "Кидок м'яча на Місяці",
+            "body": "Гравітація на Місяці в 6 разів слабша. У скільки разів вище злетить м'яч?",
+            "labels": {
+              "opt_2x": "Удвічі вище",
+              "opt_6x": "У 6 разів вище"
+            }
+          },
+          "ru": {
+            "title": "Бросок мяча на Луне",
+            "body": "Гравитация на Луне в 6 раз слабее. Во сколько раз выше взлетит мяч?",
+            "labels": {
+              "opt_2x": "В 2 раза выше",
+              "opt_6x": "В 6 раз выше"
+            }
+          },
+          "en": {
+            "title": "Basketball Shot on the Moon",
+            "body": "Moon gravity is 6x weaker. How many times higher does the ball fly?",
+            "labels": {
+              "opt_2x": "2x higher",
+              "opt_6x": "6x higher"
+            }
+          }
+        }
+      },
+      {
+        "id": "02_split",
+        "duration_s": 6.5,
+        "formula": "h_{\\max} = \\frac{v_0^2}{2g}",
+        "visual": {
+          "template": "physics_split",
+          "params": {
+            "mode": "gravity_compare",
+            "v0": "10",
+            "use_basketball": true,
+            "stage_label": "st_lbl",
+            "graph_label": "gr_lbl",
+            "caption_label": "cap_lbl",
+            "series": [
+              {
+                "label": "earth",
+                "g": "9.8",
+                "color": "primary"
+              },
+              {
+                "label": "mars",
+                "g": "3.72",
+                "color": "secondary"
+              },
+              {
+                "label": "moon",
+                "g": "1.62",
+                "color": "positive"
+              }
+            ]
+          }
+        },
+        "cues": [
+          {
+            "id": "show_graph",
+            "target": "graph",
+            "at_s": 1.6
+          },
+          {
+            "id": "show_formula",
+            "target": "formula",
+            "at_s": 3.4
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "Однаковий кидок v0 = 10 м/с",
+            "body": "Верх — максимальна висота, низ — синхронний графік y(t).",
+            "labels": {
+              "st_lbl": "Висота польоту м'яча (без опору повітря)",
+              "gr_lbl": "Графік висоти y(t) = v0·t − ½g·t²",
+              "cap_lbl": "Менше g → вища і довша парабола",
+              "earth": "Земля",
+              "mars": "Марс",
+              "moon": "Місяць"
+            }
+          },
+          "ru": {
+            "title": "Одинаковый бросок v0 = 10 м/с",
+            "body": "Верх — максимальная высота, низ — синхронный график y(t).",
+            "labels": {
+              "st_lbl": "Высота полёта мяча (без сопротивления воздуха)",
+              "gr_lbl": "График высоты y(t) = v0·t − ½g·t²",
+              "cap_lbl": "Меньше g → выше и длиннее парабола",
+              "earth": "Земля",
+              "mars": "Марс",
+              "moon": "Луна"
+            }
+          },
+          "en": {
+            "title": "Same Launch v0 = 10 m/s",
+            "body": "Top: peak ball height. Bottom: synchronized y(t) curves.",
+            "labels": {
+              "st_lbl": "Peak ball height (ignoring air drag)",
+              "gr_lbl": "Height curve y(t) = v0·t − ½g·t²",
+              "cap_lbl": "Smaller g gives a higher, longer arc",
+              "earth": "Earth",
+              "mars": "Mars",
+              "moon": "Moon"
+            }
+          }
+        }
+      },
+      {
+        "id": "03_formula",
+        "duration_s": 6.0,
+        "visual": {
+          "template": "equation_morph",
+          "params": {
+            "steps": [
+              {
+                "tex": "h = \\frac{v_0^2}{2g}",
+                "note_label": "n1"
+              },
+              {
+                "tex": "h_M = \\frac{10^2}{2 \\cdot 1.62}",
+                "note_label": "n2"
+              },
+              {
+                "tex": "h_M \\approx 30.9",
+                "note_label": "n3"
+              }
+            ],
+            "result_label": "res"
+          }
+        },
+        "cues": [
+          {
+            "id": "step_two",
+            "target": "step_2",
+            "at_s": 1.8
+          },
+          {
+            "id": "step_three",
+            "target": "step_3",
+            "at_s": 3.6
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "Чому саме в 6 разів?",
+            "body": "Висота обернено пропорційна прискоренню g.",
+            "labels": {
+              "n1": "Формула максимальної висоти кидка",
+              "n2": "Підставляємо v0 = 10 м/с і g = 1.62 м/с²",
+              "n3": "Проти ~5.1 м на Землі — майже в 6 разів вище",
+              "res": "30.9 м ≈ 6 × 5.1 м"
+            }
+          },
+          "ru": {
+            "title": "Почему именно в 6 раз?",
+            "body": "Высота обратно пропорциональна ускорению g.",
+            "labels": {
+              "n1": "Формула максимальной высоты броска",
+              "n2": "Подставляем v0 = 10 м/с и g = 1.62 м/с²",
+              "n3": "Против ~5.1 м на Земле — почти в 6 раз выше",
+              "res": "30.9 м ≈ 6 × 5.1 м"
+            }
+          },
+          "en": {
+            "title": "Why Exactly 6 Times?",
+            "body": "Peak height is inversely proportional to gravity g.",
+            "labels": {
+              "n1": "Maximum launch height formula",
+              "n2": "Substitute v0 = 10 m/s and g = 1.62 m/s²",
+              "n3": "Versus ~5.1 m on Earth — about 6x higher",
+              "res": "30.9 m ≈ 6 × 5.1 m"
+            }
+          }
+        }
+      },
+      {
+        "id": "04_challenge",
+        "duration_s": 5.5,
+        "formula": "h = \\frac{100}{7.44} \\approx 13.4",
+        "visual": {
+          "template": "challenge_card",
+          "params": {
+            "answer_label": "ans",
+            "limit_label": "lim"
+          }
+        },
+        "cues": [
+          {
+            "id": "reveal_ans",
+            "target": "answer",
+            "at_s": 2.8
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "Перевір себе: Марс",
+            "body": "Яка висота кидка на Марсі (g = 3.72 м/с²) при v0 = 10 м/с?",
+            "labels": {
+              "ans": "Приблизно 13.4 м (у 2.6 раза вище, ніж на Землі)",
+              "lim": "Модель не враховує опір повітря на Землі та обертання м'яча"
+            }
+          },
+          "ru": {
+            "title": "Проверь себя: Марс",
+            "body": "Какова высота броска на Марсе (g = 3.72 м/с²) при v0 = 10 м/с?",
+            "labels": {
+              "ans": "Около 13.4 м (в 2.6 раза выше, чем на Земле)",
+              "lim": "Модель не учитывает сопротивление воздуха на Земле и вращение мяча"
+            }
+          },
+          "en": {
+            "title": "Quick Check: Mars",
+            "body": "How high does the ball reach on Mars (g = 3.72 m/s²) at v0 = 10 m/s?",
+            "labels": {
+              "ans": "About 13.4 m (2.6x higher than on Earth)",
+              "lim": "Model neglects air drag on Earth and ball spin"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

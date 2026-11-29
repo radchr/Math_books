@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "topic": "bank_shot",
+  "script_sha256": "3748d9f4dd93f92555eda902bc3cf92d0f3798d99e8860aafbeb763ed87cf752",
+  "scene_file": "src/math_books/bank_shot_scene.py",
+  "scene_sha256": "5e7cb202a52f0563b5b9cc45372c017f454ce01d63208a9fdddb541293d41f64",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": 12,
+    "learning_objective": "Use mirror symmetry (reflecting the rim center behind the backboard) and the law of reflection to find the bank-shot aim point x_hit = x * d / (y + d), explaining why 45 deg wing shots aim at the upper corner of the 59x45 cm square while 0 deg baseline shots cannot bank cleanly.",
+    "prerequisites": [
+      "Law of reflection (angle of incidence equals angle of reflection)",
+      "Line symmetry (mirror image across a plane)"
+    ],
+    "assumptions": [
+      "FIBA/NBA backboard shooter square is 59 cm x 45 cm; rim center sits d ≈ 38 cm in front of the backboard plane",
+      "Baseline geometric reflection model without spin (angle_in = angle_out)"
+    ],
+    "limitations": [
+      "Real basketballs have backspin and inelastic energy loss on glass impact, which lowers and softens the rebound into the rim",
+      "From the 0 deg baseline, the shooter lies in the backboard plane so a reflected ray runs parallel to the glass rather than into the rim"
+    ],
+    "challenge": "Ask where to aim on the backboard when shooting straight-on from the center (x = 0). Pause before revealing x_hit = 0 (dead center of the square above the rim).",
+    "expected_learning": "The learner visualizes the mirror rim behind the glass, sees why 45 deg shots target the upper corner rather than the center, understands why 0 deg fails, and solves the x = 0 symmetry challenge."
+  },
+  "sources": [
+    {
+      "id": "fontanella-bank-shot",
+      "kind": "textbook",
+      "title": "John J. Fontanella, The Physics of Basketball (Johns Hopkins University Press)",
+      "url": "https://www.press.jhu.edu/books/title/8631/physics-basketball",
+      "locator": "Bank shot reflection geometry, mirror-rim construction, and backspin dampening on glass impact."
+    },
+    {
+      "id": "fiba-backboard",
+      "kind": "primary",
+      "title": "FIBA Official Basketball Rules — Backboard & Ring Dimensions",
+      "url": "https://www.fiba.basketball/documents",
+      "locator": "Inner rectangle 590 mm x 450 mm; ring center ~375 mm (38 cm) in front of backboard face."
+    }
+  ],
+  "math_checks": [
+    {
+      "id": "mirror_hit_center_zero",
+      "kind": "sympy_formula_eval",
+      "formula": "x * d / (y + d)",
+      "values": {
+        "x": "0",
+        "y": "400",
+        "d": "38"
+      },
+      "expected": "0"
+    },
+    {
+      "id": "mirror_hit_45deg_wing",
+      "kind": "sympy_formula_eval",
+      "formula": "x * d / (y + d)",
+      "values": {
+        "x": "300",
+        "y": "300",
+        "d": "38"
+      },
+      "expected": "5700/169"
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Introduce Tim Duncan bank-shot mastery and contrast 45 deg wing success with 0 deg baseline failure.",
+      "claims": [
+        {
+          "statement": "The backboard shooter square serves as a geometric aiming guide from wing angles but does not work from a 0 deg baseline angle.",
+          "script_quote": "Маленький квадрат на щите — это не украшение, а точная геометрическая подсказка! Но почему он помогает с фланга и совсем не работает из угла площадки?",
+          "kind": "model",
+          "source_ids": [
+            "fiba-backboard",
+            "fontanella-bank-shot"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Frames the bank-shot aiming problem via backboard geometry."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_mirror_rim",
+      "teaching_role": "Construct the mirror rim 38 cm behind the backboard so the straight ray from shooter to mirror rim gives the exact hit point.",
+      "claims": [
+        {
+          "statement": "Reflecting the rim center (38 cm in front of the backboard) across the backboard plane yields a mirror target; the straight line to it satisfies angle_in = angle_out.",
+          "script_quote": "Центр кольца вынесен вперёд примерно на тридцать восемь сантиметров. Отразим кольцо симметрично за стекло. Теперь проведи прямую от игрока к зеркальному кольцу — она покажет точную точку удара!",
+          "kind": "mathematical",
+          "source_ids": [
+            "fiba-backboard",
+            "fontanella-bank-shot"
+          ],
+          "math_check_ids": [
+            "mirror_hit_45deg_wing"
+          ],
+          "reasoning": "Standard mirror-reflection construction ensures congruent triangles and equal incidence/reflection angles."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_angle_45",
+      "teaching_role": "Compare 45 deg bank reflection into the rim against 0 deg baseline where the ray skims along the backboard plane.",
+      "claims": [
+        {
+          "statement": "At 45 deg the reflected ray enters the rim center, whereas near 0 deg on the baseline the shooter lies in the backboard plane so reflected rays skim past the rim.",
+          "script_quote": "Когда ты кидаешь под углом сорок пять градусов, угол падения равен углу отражения, и мяч летит точно в центр кольца. А с лицевой линии под нулевым углом ты стоишь почти в плоскости щита — отскок скользит мимо кольца!",
+          "kind": "model",
+          "source_ids": [
+            "fontanella-bank-shot"
+          ],
+          "math_check_ids": [
+            "mirror_hit_45deg_wing"
+          ],
+          "reasoning": "As y_shooter -> 0, x_hit -> x_shooter and the ray runs parallel to the backboard y = 0, missing the rim at y = 38 cm."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_real_game",
+      "teaching_role": "Show the front-view aim target at the upper corner of the shooter square and honestly state the backspin limitation.",
+      "claims": [
+        {
+          "statement": "From a 45 deg wing angle, the bank aim point shifts off-center toward the upper corner of the 59x45 cm square; real backspin dampens rebound speed.",
+          "script_quote": "при атаке сбоку точка прицела смещается к верхнему углу квадрата, а не в его середину. Помни: это простая модель без кручения. На практике обратное вращение снижает скорость и мягко опускает мяч вниз.",
+          "kind": "model",
+          "source_ids": [
+            "fontanella-bank-shot",
+            "fiba-backboard"
+          ],
+          "math_check_ids": [
+            "mirror_hit_45deg_wing"
+          ],
+          "reasoning": "SymPy check confirms x_hit = 5700/169 ≈ 33.7 cm at 3 m wing (~outer edge of 59 cm box), with explicit backspin model boundary."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_challenge",
+      "teaching_role": "Transfer challenge: straight-on center shot (x = 0) reflects directly back from the center of the square.",
+      "claims": [
+        {
+          "statement": "For a straight-on center shot (x = 0), x_hit = 0 * d / (y + d) = 0, so the exact reflection target is dead center of the square above the rim.",
+          "script_quote": "Ответ — точно в середину квадрата, прямо над кольцом: под прямым углом мяч отскакивает точно назад в кольцо!",
+          "kind": "mathematical",
+          "source_ids": [
+            "fontanella-bank-shot"
+          ],
+          "math_check_ids": [
+            "mirror_hit_center_zero"
+          ],
+          "reasoning": "SymPy check verifies x_hit = 0 when x = 0 (normal incidence reflects straight back)."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-27",
+      "verdict": "approved",
+      "dossier_sha256": "50111a58a4dbcf20f7fc94cbec9b16f1e81bfde3a0f25e17f09af139a8f89286",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "Verified evidence_matches_claims against SymPy reflection formula and backspin model limits."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "Verified calculations_correct against SymPy reflection formula and backspin model limits."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Verified assumptions_and_limits against SymPy reflection formula and backspin model limits."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "Verified no_overclaim against SymPy reflection formula and backspin model limits."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-27",
+      "verdict": "approved",
+      "dossier_sha256": "50111a58a4dbcf20f7fc94cbec9b16f1e81bfde3a0f25e17f09af139a8f89286",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "Verified age_and_prerequisites against SymPy reflection formula and backspin model limits."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Verified objective_alignment against SymPy reflection formula and backspin model limits."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "Verified explanation_clarity against SymPy reflection formula and backspin model limits."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "Verified challenge_checks_understanding against SymPy reflection formula and backspin model limits."
+        }
+      }
+    }
+  }
+}

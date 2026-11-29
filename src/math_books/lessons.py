@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 
@@ -11,12 +12,32 @@ from math_books.cue_timeline import localize_cues, localize_timed_cues
 from math_books.languages import SUPPORTED_LANGUAGES, validate_language
 
 AUDIO_MODES = ("voiceover", "music_only")
-FORMULA_COMMANDS = {"frac", "times", "cdot", "sqrt", "ge", "le", "geq", "leq", "approx", "%"}
+FORMULA_COMMANDS = {
+    "frac",
+    "times",
+    "cdot",
+    "sqrt",
+    "ge",
+    "le",
+    "geq",
+    "leq",
+    "approx",
+    "%",
+    "sin",
+    "cos",
+    "tan",
+    "theta",
+    "pi",
+    "Delta",
+    "circ",
+    "max",
+    "min",
+}
 
 
 def validate_latex_formula(formula: object, context: str) -> str:
     """Validate pure mathematical LaTeX notation, allowed commands, and balanced braces."""
-    if not isinstance(formula, str) or re.search(r"[^0-9A-Za-z\\{}_^=+*/().,%<>!| \-]", formula):
+    if not isinstance(formula, str) or re.search(r"[^0-9A-Za-z\\{}_^=+*/().,%<>!|' \-]", formula):
         raise ValueError(f"{context}: use pure mathematical notation in formula")
     if set(re.findall(r"\\([A-Za-z]+|%)", formula)) - FORMULA_COMMANDS:
         raise ValueError(f"{context}: unsupported LaTeX command in formula")
@@ -87,6 +108,21 @@ def validate_lesson_data(data: object, key: str, language: str = "ru", *, source
     audio_mode = data.get("audio_mode", "voiceover")
     if audio_mode not in AUDIO_MODES:
         raise ValueError(f"Unsupported audio_mode {audio_mode!r}; choose one of {', '.join(AUDIO_MODES)}")
+    bg_track = data.get("bg_music_track")
+    bg_gain = data.get("bg_music_gain_db", -26.0)
+    if bg_track is not None:
+        if audio_mode != "voiceover" or not isinstance(bg_track, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", bg_track):
+            raise ValueError("bg_music_track requires a voiceover lesson and a valid track id")
+    if "bg_music_gain_db" in data or bg_track is not None:
+        if bg_track is None:
+            raise ValueError("bg_music_gain_db requires bg_music_track")
+        if (
+            isinstance(bg_gain, bool)
+            or not isinstance(bg_gain, (int, float))
+            or not math.isfinite(bg_gain)
+            or not -60 <= bg_gain <= -6
+        ):
+            raise ValueError("bg_music_gain_db must be a finite number in [-60, -6]")
     music_track: str | None = None
     if audio_mode == "music_only":
         track = data.get("music_track")
@@ -161,6 +197,9 @@ def validate_lesson_data(data: object, key: str, language: str = "ru", *, source
             lang_fields["text"] = " ".join(parts)
 
         localized: dict = {"id": ident, **lang_fields, "formula": formula}
+        if bg_track is not None:
+            localized["bg_music_track"] = bg_track
+            localized["bg_music_gain_db"] = float(bg_gain)
         if formula_colors:
             localized["formula_colors"] = dict(formula_colors)
         if visual_payload is not None:

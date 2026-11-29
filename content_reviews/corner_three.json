@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "topic": "corner_three",
+  "script_sha256": "d7fceedd0d8082fb4ecff00baffd597cb092a6f848cc05ee5594ada85a9e0df8",
+  "scene_file": "src/math_books/corner_three_scene.py",
+  "scene_sha256": "5da53ba8a5b615a12dd21d8140c9c62439933ac9c6bfe1ff778270b35f518c49",
+  "supporting_files": {
+    "src/math_books/lesson_math.py": "62de0619be031ffecf608750e1311166a9300eb3ca1834544fb276e1d1a39209",
+    "src/math_books/video_ui.py": "063249f7d4be041e733ecba2863b8ac73069c42ea0d59302a4468583f577593f"
+  },
+  "pedagogy": {
+    "audience_age": 12,
+    "learning_objective": "Explain via circle-and-rectangle geometry why the NBA/FIBA three-point arc is truncated into straight corner lines (53.34 cm closer in NBA, 15 cm closer in FIBA), and apply the perpendicular/Pythagorean theorem to see why stepping along the straight corner line increases distance to the rim.",
+    "prerequisites": [
+      "Radius of a circle and distance from a center",
+      "Right triangle, perpendicular distance, and Pythagorean theorem"
+    ],
+    "assumptions": [
+      "Official NBA court width is 50 ft (half-width 25 ft = 7.62 m), 3-point arc radius is 23 ft 9 in (23.75 ft = 7.239 m), and corner straight line sits 22 ft (6.7056 m) from rim center",
+      "Official FIBA court width is 15.0 m (half-width 7.50 m), 3-point arc radius is 6.75 m, and corner straight line sits 6.60 m from rim center"
+    ],
+    "limitations": [
+      "Shorter shooting distance in the corner does not make every corner attempt automatically optimal: the sideline and baseline restrict dribbling/escape angles and act as an extra defender",
+      "From the 0-degree corner, the shooter lies near the plane of the backboard so bank shots are geometrically ineffective; corner threes excel primarily as catch-and-shoot attempts"
+    ],
+    "challenge": "Ask whether stepping 2 m upward along the straight corner 3-point line moves a shooter closer to or farther from the rim; pause before confirming farther via the Pythagorean theorem (perpendicular is shortest).",
+    "expected_learning": "The learner understands why court width forces the 3-point circle to be clipped into straight lines, remembers the exact 53 cm (NBA) / 15 cm (FIBA) geometric advantage, recognizes tactical tradeoffs, and applies the Pythagorean theorem to the corner line."
+  },
+  "sources": [
+    {
+      "id": "nba-official-rules",
+      "kind": "primary",
+      "title": "NBA Official Rule Book — Rule No. 1: Court Dimensions and Equipment",
+      "url": "https://official.nba.com/rule-no-1-court-dimensions-equipment/",
+      "locator": "Court width 50 ft (half-width 25 ft = 7.62 m); 3-point arc radius 23 ft 9 in (7.239 m); straight corner line 22 ft (6.7056 m) from rim center, 3 ft (91.44 cm) from sideline."
+    },
+    {
+      "id": "fiba-official-rules",
+      "kind": "primary",
+      "title": "FIBA Official Basketball Rules — Playing Court Dimensions",
+      "url": "https://www.fiba.basketball/documents",
+      "locator": "Court width 15.0 m (half-width 7.50 m); 3-point arc radius 6.75 m; straight corner line 6.60 m from rim center (0.90 m from sideline)."
+    }
+  ],
+  "math_checks": [
+    {
+      "id": "nba_corner_savings_cm",
+      "kind": "sympy_formula_eval",
+      "formula": "(R - c) * 30.48",
+      "values": {
+        "R": "95/4",
+        "c": "22"
+      },
+      "expected": "13335/250"
+    },
+    {
+      "id": "nba_uncut_sideline_gap_cm",
+      "kind": "sympy_formula_eval",
+      "formula": "(W - R) * 30.48",
+      "values": {
+        "W": "25",
+        "R": "95/4"
+      },
+      "expected": "381/10"
+    },
+    {
+      "id": "nba_cut_sideline_gap_cm",
+      "kind": "sympy_formula_eval",
+      "formula": "(W - c) * 30.48",
+      "values": {
+        "W": "25",
+        "c": "22"
+      },
+      "expected": "2286/25"
+    },
+    {
+      "id": "fiba_corner_savings_cm",
+      "kind": "sympy_formula_eval",
+      "formula": "(R - c) * 100",
+      "values": {
+        "R": "675/100",
+        "c": "660/100"
+      },
+      "expected": "15"
+    },
+    {
+      "id": "pythagorean_step_farther",
+      "kind": "sympy_identity",
+      "lhs": "sqrt(x**2 + dy**2)**2 - x**2",
+      "rhs": "dy**2",
+      "symbols": {
+        "x": {
+          "positive": true
+        },
+        "dy": {
+          "positive": true
+        }
+      }
+    }
+  ],
+  "scene_reviews": [
+    {
+      "scene_id": "01_hook",
+      "teaching_role": "Introduce the 53 cm distance advantage of the NBA corner three-pointer for the same 3 points.",
+      "claims": [
+        {
+          "statement": "The NBA corner three-pointer is 53.34 cm (~53 cm) closer to the rim than the top of the arc while still awarding 3 points.",
+          "script_quote": "Почему самый выгодный трёхочковый бросок в баскетболе находится именно в углу? Там кольцо ближе на целых пятьдесят три сантиметра, а очков дают столько же!",
+          "kind": "mathematical",
+          "source_ids": [
+            "nba-official-rules"
+          ],
+          "math_check_ids": [
+            "nba_corner_savings_cm"
+          ],
+          "reasoning": "SymPy verifies (23.75 - 22) * 30.48 = 53.34 cm."
+        }
+      ]
+    },
+    {
+      "scene_id": "02_circle_trap",
+      "teaching_role": "Show why an uncut 7.24 m circle leaves only 38.1 cm to the NBA sideline.",
+      "claims": [
+        {
+          "statement": "An uncut 23.75 ft (7.24 m) three-point circle on a 50 ft wide NBA court leaves only 1.25 ft (38.1 cm) to the sideline, barely wide enough for a shoe.",
+          "script_quote": "По правилам дуга — это часть окружности радиусом семь метров двадцать четыре сантиметра. Но ширина площадки ограничена: у края остаётся узкая полоска всего тридцать восемь сантиметров — игрок просто наступил бы в аут!",
+          "kind": "mathematical",
+          "source_ids": [
+            "nba-official-rules"
+          ],
+          "math_check_ids": [
+            "nba_uncut_sideline_gap_cm"
+          ],
+          "reasoning": "SymPy verifies (25 - 23.75) * 30.48 = 38.1 cm."
+        }
+      ]
+    },
+    {
+      "scene_id": "03_cut_arc",
+      "teaching_role": "Show how cutting the circle with straight vertical lines creates a 91.44 cm corner corridor.",
+      "claims": [
+        {
+          "statement": "Truncating the NBA arc at 22 ft creates a 3 ft (91.44 cm) standing corridor along the sideline and brings the corner closer to the rim.",
+          "script_quote": "Поэтому дугу просто срезали по прямой, оставив у края удобный коридор шириной девяносто один сантиметр. Круг обрезали — и угол площадки стал заметно ближе к кольцу!",
+          "kind": "mathematical",
+          "source_ids": [
+            "nba-official-rules"
+          ],
+          "math_check_ids": [
+            "nba_cut_sideline_gap_cm"
+          ],
+          "reasoning": "SymPy verifies (25 - 22) * 30.48 = 91.44 cm."
+        }
+      ]
+    },
+    {
+      "scene_id": "04_compare",
+      "teaching_role": "Compare exact arc vs corner distances for both NBA (7.24 m vs 6.71 m) and FIBA (6.75 m vs 6.60 m).",
+      "claims": [
+        {
+          "statement": "NBA saves 53.34 cm (7.24 m to 6.71 m) in the corner; FIBA saves 15 cm (6.75 m to 6.60 m).",
+          "script_quote": "Сравни сам: в главной лиге угол экономит целых пятьдесят три сантиметра — больше полуметра! На европейских площадках разница тоже есть: целых пятнадцать сантиметров.",
+          "kind": "mathematical",
+          "source_ids": [
+            "nba-official-rules",
+            "fiba-official-rules"
+          ],
+          "math_check_ids": [
+            "nba_corner_savings_cm",
+            "fiba_corner_savings_cm"
+          ],
+          "reasoning": "Both NBA (53.34 cm) and FIBA (15 cm) savings verified by SymPy."
+        }
+      ]
+    },
+    {
+      "scene_id": "05_limits",
+      "teaching_role": "Explain real-game tactical limits of the corner: sideline trap and ineffective backboard angle.",
+      "claims": [
+        {
+          "statement": "The sideline restricts ball-handler movement like an extra defender and the 0-degree corner removes backboard bank-shot support, making corner threes strongest as catch-and-shoot attempts.",
+          "script_quote": "Но у угла есть минусы: боковая линия запирает тебя как лишний защитник, и щит здесь почти не помогает. Поэтому угол лучше всего работает после быстрого паса!",
+          "kind": "model",
+          "source_ids": [
+            "nba-official-rules"
+          ],
+          "math_check_ids": [],
+          "reasoning": "Honest real-game boundary preventing overclaim that the corner is always superior regardless of context."
+        }
+      ]
+    },
+    {
+      "scene_id": "06_challenge",
+      "teaching_role": "Transfer challenge using perpendicular distance and the Pythagorean theorem along the straight corner line.",
+      "claims": [
+        {
+          "statement": "Stepping along the straight corner line away from the perpendicular foot increases distance from x to sqrt(x^2 + dy^2) > x.",
+          "script_quote": "Если ты стоишь точно в углу напротив кольца и делаешь шаг вверх по прямой линии — кольцо станет ближе или дальше? Пауза! Конечно, дальше: прямой угол даёт самый короткий путь, а шаг в сторону превращает его в длинную гипотенузу!",
+          "kind": "mathematical",
+          "source_ids": [
+            "nba-official-rules"
+          ],
+          "math_check_ids": [
+            "pythagorean_step_farther"
+          ],
+          "reasoning": "SymPy verifies sqrt(x^2 + dy^2)^2 - x^2 = dy^2 > 0 for positive x, dy."
+        }
+      ]
+    }
+  ],
+  "unresolved_issues": [],
+  "reviews": {
+    "scientific": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "fee93f03b8864b3f1a08b3a9aa840247eb914f5581f7fe7cf42877fa8bc64dcf",
+      "criteria": {
+        "evidence_matches_claims": {
+          "passed": true,
+          "rationale": "All NBA (50 ft / 23.75 ft / 22 ft) and FIBA (15 m / 6.75 m / 6.60 m) court dimensions match official rules."
+        },
+        "calculations_correct": {
+          "passed": true,
+          "rationale": "All 5 SymPy checks pass: NBA 53.34 cm savings, 38.1 cm uncut gap, 91.44 cm cut corridor, FIBA 15 cm savings, and Pythagorean hypotenuse growth."
+        },
+        "assumptions_and_limits": {
+          "passed": true,
+          "rationale": "Scene 5 explicitly presents tactical tradeoffs (sideline trap and ineffective 0-degree bank shot)."
+        },
+        "no_overclaim": {
+          "passed": true,
+          "rationale": "Frames the corner as a geometric distance advantage suited to catch-and-shoot rather than an unconditional cheat code."
+        }
+      }
+    },
+    "pedagogical": {
+      "reviewer": "Antigravity AI scientific/pedagogical review",
+      "reviewer_type": "ai",
+      "reviewed_at": "2026-11-29",
+      "verdict": "approved",
+      "dossier_sha256": "fee93f03b8864b3f1a08b3a9aa840247eb914f5581f7fe7cf42877fa8bc64dcf",
+      "criteria": {
+        "age_and_prerequisites": {
+          "passed": true,
+          "rationale": "Uses circle radius, subtraction, perpendicular distance, and Pythagorean theorem suitable for age 12."
+        },
+        "objective_alignment": {
+          "passed": true,
+          "rationale": "Builds cleanly from hook (-53 cm) to compass sweep (38 cm trap), arc truncation (91 cm corridor), NBA/FIBA comparison, limits, and Pythagorean transfer challenge."
+        },
+        "explanation_clarity": {
+          "passed": true,
+          "rationale": "Concise 6-scene visual progression with clear spatial contiguity and plain Russian narration."
+        },
+        "challenge_checks_understanding": {
+          "passed": true,
+          "rationale": "Scene 6 tests whether stepping along the straight corner line increases distance to the rim before revealing the Pythagorean proof synced to speech."
+        }
+      }
+    }
+  }
+}

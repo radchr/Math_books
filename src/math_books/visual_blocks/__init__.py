@@ -78,23 +78,29 @@ def _ensure_all_loaded() -> None:
     if not _CORE_LOADED:
         _CORE_LOADED = True
         from math_books.visual_blocks import (
+            basketball_risk,
             challenge_card,
             compare_bars,
             equation_morph,
             hook_choice,
             image_stage,
+            physics_split,
+            portrait_card,
             probability_area,
             step_chain,
             text_card,
         )
 
         for module in (
+            basketball_risk,
             text_card,
             hook_choice,
             compare_bars,
             step_chain,
             challenge_card,
             image_stage,
+            physics_split,
+            portrait_card,
             equation_morph,
             probability_area,
         ):
@@ -139,6 +145,7 @@ def visual_source_files() -> list[Path]:
     paths = {
         Path(__file__).resolve(),
         Path(__file__).resolve().parents[1] / "themes.py",
+        Path(__file__).resolve().parents[1] / "underdog_model.py",
         Path(__file__).resolve().parents[1] / "ui_strings.json",
         packs_dir / "__init__.py",
     }

@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "id": "water_tank_derivative",
+  "status": "draft",
+  "domain": "calculus",
+  "theme": "neutral_dark",
+  "audience": {
+    "min_age": 13,
+    "max_age": 17
+  },
+  "tags": [
+    "calculus",
+    "derivative",
+    "rates",
+    "physics_split",
+    "music_only"
+  ],
+  "title": {
+    "uk": "Похідна через бак із водою",
+    "ru": "Производная через бак с водой",
+    "en": "The Derivative Explained with a Water Tank"
+  },
+  "summary": "Intuition-first derivative short using physics_split (tank_fill): inflow rate Q(t) = V'(t) directly equals the slope of the volume graph V(t).",
+  "source": {
+    "title": "3Blue1Brown Essence of Calculus / Standard Calculus Intuition",
+    "locator": "Rate of change as slope of the accumulation graph",
+    "url": "https://www.3blue1brown.com/topics/calculus"
+  },
+  "core_concept": {
+    "model": "Piecewise constant inflow Q(t): 2 L/s for 3 s (+6 L), 6 L/s for 2 s (+12 L, total 18 L), 0 L/s for 2 s (flat slope, V'(t)=0).",
+    "templates_used": [
+      "hook_choice",
+      "physics_split",
+      "equation_morph",
+      "challenge_card"
+    ]
+  },
+  "alt_hooks": [
+    {
+      "uk": "Забудь про страшні формули похідної — просто відкрий кран!",
+      "ru": "Забудь о страшных формулах производной — просто открой кран!",
+      "en": "Forget scary derivative formulas — just turn on a faucet!"
+    }
+  ],
+  "lesson_draft": {
+    "schema_version": 1,
+    "topic": "water_tank_derivative",
+    "domain": "core",
+    "theme": "neutral_dark",
+    "audio_mode": "music_only",
+    "music_track": "calm_science",
+    "scenes": [
+      {
+        "id": "01_hook",
+        "duration_s": 5.0,
+        "visual": {
+          "template": "hook_choice",
+          "params": {
+            "option_a": "opt_height",
+            "option_b": "opt_slope",
+            "value_a": "V(t)",
+            "value_b": "V'(t)"
+          }
+        },
+        "translations": {
+          "uk": {
+            "title": "Що показує похідна?",
+            "body": "У бак ллється вода. На графіку V(t) де видно швидкість крана?",
+            "labels": {
+              "opt_height": "Висота точки на графіку",
+              "opt_slope": "Крутизна нахилу лінії"
+            }
+          },
+          "ru": {
+            "title": "Что показывает производная?",
+            "body": "В бак льётся вода. Где на графике V(t) видна скорость крана?",
+            "labels": {
+              "opt_height": "Высота точки на графике",
+              "opt_slope": "Крутизна наклона линии"
+            }
+          },
+          "en": {
+            "title": "What Does a Derivative Show?",
+            "body": "Water fills a tank. On the V(t) graph, where is the faucet speed?",
+            "labels": {
+              "opt_height": "Height of the curve",
+              "opt_slope": "Steepness (slope) of the curve"
+            }
+          }
+        }
+      },
+      {
+        "id": "02_split",
+        "duration_s": 6.5,
+        "formula": "V'(t) = \\frac{\\Delta V}{\\Delta t} = Q(t)",
+        "visual": {
+          "template": "physics_split",
+          "params": {
+            "mode": "tank_fill",
+            "stage_label": "st_lbl",
+            "graph_label": "gr_lbl",
+            "caption_label": "cap_lbl",
+            "phases": [
+              {
+                "label": "p_slow",
+                "rate": "2",
+                "duration": "3",
+                "color": "primary"
+              },
+              {
+                "label": "p_fast",
+                "rate": "6",
+                "duration": "2",
+                "color": "secondary"
+              },
+              {
+                "label": "p_stop",
+                "rate": "0",
+                "duration": "2",
+                "color": "positive"
+              }
+            ]
+          }
+        },
+        "cues": [
+          {
+            "id": "show_graph",
+            "target": "graph",
+            "at_s": 1.6
+          },
+          {
+            "id": "show_formula",
+            "target": "formula",
+            "at_s": 3.4
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "Три режими крана = три нахили",
+            "body": "Швидший потік → крутіший графік; кран закрито → нахил 0.",
+            "labels": {
+              "st_lbl": "Рівень води в баку по фазах",
+              "gr_lbl": "Синхронний графік об'єму V(t)",
+              "cap_lbl": "Похідна V'(t) — це миттєва швидкість потоку",
+              "p_slow": "Слабко",
+              "p_fast": "Сильно",
+              "p_stop": "Закрито"
+            }
+          },
+          "ru": {
+            "title": "Три режима крана = три наклона",
+            "body": "Сильнее поток → круче график; кран закрыт → наклон 0.",
+            "labels": {
+              "st_lbl": "Уровень воды в баке по фазам",
+              "gr_lbl": "Синхронный график объёма V(t)",
+              "cap_lbl": "Производная V'(t) — это мгновенная скорость потока",
+              "p_slow": "Слабо",
+              "p_fast": "Сильно",
+              "p_stop": "Закрыт"
+            }
+          },
+          "en": {
+            "title": "Three Tap Speeds = Three Slopes",
+            "body": "Faster inflow → steeper slope; tap closed → zero slope.",
+            "labels": {
+              "st_lbl": "Water level layers inside the tank",
+              "gr_lbl": "Synchronized volume curve V(t)",
+              "cap_lbl": "Derivative V'(t) is the instantaneous flow rate",
+              "p_slow": "Slow",
+              "p_fast": "Fast",
+              "p_stop": "Closed"
+            }
+          }
+        }
+      },
+      {
+        "id": "03_formula",
+        "duration_s": 6.0,
+        "visual": {
+          "template": "equation_morph",
+          "params": {
+            "steps": [
+              {
+                "tex": "V = 2 \\cdot 3 + 6 \\cdot 2 + 0 \\cdot 2",
+                "note_label": "n1"
+              },
+              {
+                "tex": "V = 6 + 12 + 0",
+                "note_label": "n2"
+              },
+              {
+                "tex": "V = 18",
+                "note_label": "n3"
+              }
+            ],
+            "result_label": "res"
+          }
+        },
+        "cues": [
+          {
+            "id": "step_two",
+            "target": "step_2",
+            "at_s": 1.8
+          },
+          {
+            "id": "step_three",
+            "target": "step_3",
+            "at_s": 3.6
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "Скільки води набралось?",
+            "body": "Кожна ділянка додає швидкість × час.",
+            "labels": {
+              "n1": "3 с по 2 л/с + 2 с по 6 л/с + 2 с паузи",
+              "n2": "Підсумовуємо приріст об'єму по фазах",
+              "n3": "Підсумковий об'єм у баку",
+              "res": "Разом 18 літрів (і 0 л/с наприкінці)"
+            }
+          },
+          "ru": {
+            "title": "Сколько воды набралось?",
+            "body": "Каждый участок добавляет скорость × время.",
+            "labels": {
+              "n1": "3 с по 2 л/с + 2 с по 6 л/с + 2 с паузы",
+              "n2": "Суммируем прирост объёма по фазам",
+              "n3": "Итоговый объём в баке",
+              "res": "Итого 18 литров (и 0 л/с в конце)"
+            }
+          },
+          "en": {
+            "title": "How Much Water Filled In?",
+            "body": "Each phase adds flow rate × duration.",
+            "labels": {
+              "n1": "3 s at 2 L/s + 2 s at 6 L/s + 2 s closed",
+              "n2": "Sum volume added in each phase",
+              "n3": "Total accumulated volume",
+              "res": "18 liters total (and 0 L/s at the end)"
+            }
+          }
+        }
+      },
+      {
+        "id": "04_challenge",
+        "duration_s": 5.5,
+        "formula": "V'(t) = -4",
+        "visual": {
+          "template": "challenge_card",
+          "params": {
+            "answer_label": "ans",
+            "limit_label": "lim"
+          }
+        },
+        "cues": [
+          {
+            "id": "reveal_ans",
+            "target": "answer",
+            "at_s": 2.8
+          }
+        ],
+        "translations": {
+          "uk": {
+            "title": "А якщо відкрити злив?",
+            "body": "Вода витікає зі швидкістю 4 л/с. Який знак матиме похідна V'(t)?",
+            "labels": {
+              "ans": "Від'ємний: V'(t) = −4 л/с, графік іде вниз",
+              "lim": "Для кусково-сталих потоків у точках перемикання є злам (різка зміна нахилу)"
+            }
+          },
+          "ru": {
+            "title": "А если открыть слив?",
+            "body": "Вода вытекает со скоростью 4 л/с. Какой знак будет у производной V'(t)?",
+            "labels": {
+              "ans": "Отрицательный: V'(t) = −4 л/с, график идёт вниз",
+              "lim": "Для кусочно-постоянных потоков в точках переключения есть излом (резкая смена наклона)"
+            }
+          },
+          "en": {
+            "title": "What If You Open the Drain?",
+            "body": "Water drains at 4 L/s. What is the sign of the derivative V'(t)?",
+            "labels": {
+              "ans": "Negative: V'(t) = −4 L/s, so the curve slopes downward",
+              "lim": "Piecewise-constant flow has sharp corners where the tap switches speed"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

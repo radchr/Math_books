@@ -6,6 +6,15 @@ from math_books import spoken_text
 
 
 class TestSpokenText(unittest.TestCase):
+    def test_russian_numeric_ordinal_suffix_is_not_subtraction(self):
+        self.assertEqual(
+            spoken_text.normalize_spoken_text("две тысячи восемнадцатый год"),
+            spoken_text.normalize_spoken_text("2018-й год"),
+        )
+        self.assertFalse(spoken_text.compare_transcript("две тысячи восемнадцатый год", "2019-й год")["ok"])
+        self.assertIn("минус", spoken_text.normalize_spoken_text("2018 - 1"))
+        self.assertIn("минус", spoken_text.normalize_spoken_text("-2018-й год"))
+
     def test_numbers_percent_and_yo_normalize(self):
         pairs = [
             ("Семьдесят процентов", "70%"),

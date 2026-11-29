@@ -19,7 +19,17 @@ from math_books.visual_blocks import list_visual_blocks, visual_block_catalog
 
 
 def _sample_rows_for_all_blocks() -> dict[str, dict]:
+    risk = json.loads((Path(__file__).resolve().parents[1] / "content/lessons/underdog_variance.json").read_text())[
+        "scenes"
+    ][3]
     return {
+        "basketball_risk": {
+            "id": "risk",
+            "visual": risk["visual"],
+            "title": {lang: fields["title"] for lang, fields in risk["translations"].items()},
+            "body": {lang: fields["body"] for lang, fields in risk["translations"].items()},
+            "labels": {lang: fields["labels"] for lang, fields in risk["translations"].items()},
+        },
         "text_card": {
             "id": "s_card",
             "title": {
@@ -266,6 +276,82 @@ def _sample_rows_for_all_blocks() -> dict[str, dict]:
                 "en": {"cap": "The echo travels twice the distance (2d)."},
             },
             "formula": r"d = \frac{v \cdot t}{2}",
+        },
+        "portrait_card": {
+            "id": "s_portrait",
+            "visual": {
+                "template": "portrait_card",
+                "params": {
+                    "image": "assets/diagrams/echo_wave.svg",
+                    "name_label": "name",
+                    "meta_label": "meta",
+                    "quote_label": "quote",
+                    "frame": "circle",
+                    "border_role": "secondary",
+                },
+            },
+            "title": {"uk": "Історія однієї формули", "ru": "История одной формулы", "en": "Story of a Formula"},
+            "body": {"uk": "", "ru": "", "en": ""},
+            "labels": {
+                "uk": {
+                    "name": "Леонард Ейлер",
+                    "meta": "1707–1783 • Швейцарський математик",
+                    "quote": "Поєднав п'ять головних констант математики в одному рівнянні.",
+                },
+                "ru": {
+                    "name": "Леонард Эйлер",
+                    "meta": "1707–1783 • Швейцарский математик",
+                    "quote": "Объединил пять главных констант математики в одном уравнении.",
+                },
+                "en": {
+                    "name": "Leonhard Euler",
+                    "meta": "1707–1783 • Swiss Mathematician",
+                    "quote": "United five fundamental mathematical constants in one equation.",
+                },
+            },
+            "formula": r"e^{i\pi} + 1 = 0",
+        },
+        "physics_split": {
+            "id": "s_phys",
+            "visual": {
+                "template": "physics_split",
+                "params": {
+                    "mode": "gravity_compare",
+                    "v0": "10",
+                    "use_basketball": True,
+                    "stage_label": "st",
+                    "graph_label": "gr",
+                    "caption_label": "cap",
+                    "series": [
+                        {"label": "earth", "g": "9.8", "color": "primary"},
+                        {"label": "moon", "g": "1.62", "color": "positive"},
+                    ],
+                },
+            },
+            "title": {
+                "uk": "Кидок на Землі та Місяці",
+                "ru": "Бросок на Земле и Луне",
+                "en": "Shot on Earth and Moon",
+            },
+            "body": {"uk": "", "ru": "", "en": ""},
+            "labels": {
+                "uk": {
+                    "st": "Висота",
+                    "gr": "Графік y(t)",
+                    "cap": "У 6 разів вище",
+                    "earth": "Земля",
+                    "moon": "Місяць",
+                },
+                "ru": {
+                    "st": "Высота",
+                    "gr": "График y(t)",
+                    "cap": "В 6 раз выше",
+                    "earth": "Земля",
+                    "moon": "Луна",
+                },
+                "en": {"st": "Height", "gr": "Curve y(t)", "cap": "6x higher", "earth": "Earth", "moon": "Moon"},
+            },
+            "formula": r"h_{\max} = \frac{v_0^2}{2g}",
         },
     }
 
