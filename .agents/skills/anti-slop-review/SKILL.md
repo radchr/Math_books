@@ -10,8 +10,8 @@ description: >-
 
 # Anti-Slop Scientific & Pedagogical Audit (Math_books Edition)
 
-Швидкий, жорсткий аудит сценарію відео (`content/lessons/<topic>.json` або legacy `SCENES` / `<topic>_scene.py`) та досьє `content_reviews/<lang>/<topic>.json` (або legacy `content_reviews/<topic>.json`) перед записом схвалення.
-Мета — відловити «математичний декор», приховані припущення й педагогічні пастки **до** витрати квоти TTS і рендеру Manim.
+Швидкий, жорсткий аудит сценарію відео (`content/lessons/<topic>.json`, альтернативних 16:9 антологій `content/longform/<id>.json` або legacy `SCENES` / `<topic>_scene.py`) та досьє `content_reviews/<lang>/<topic>.json` (або `content_reviews/<topic>.json`) перед записом схвалення.
+Мета — відловити «математичний декор», приховані припущення й педагогічні пастки **до** витрати квоти TTS і рендеру Manim або Remotion JS.
 
 ---
 
@@ -57,7 +57,7 @@ description: >-
 - **Збіг голосу та картинки:** чи справді диктор каже те саме, що показує графік/формула в цю секунду?
 
 ### 6. Тест виконуваним кодом (Runnable Check)
-- Запусти `uv run math-books review <topic> --lang <lang>` (для нових уроків; або без `--lang` для 7 legacy-тем) та `uv run python -m unittest discover -s tests` (включно з `test_sympy_checks.py`, `test_visual_layout_stress.py` та `hypothesis` property-based тестами). Для швидкої візуальної звірки формул і написів використовуй `uv run math-books build <topic> --lang <lang> --draft`.
+- Запусти `uv run math-books review <topic> --lang <lang>` (для нових 9:16 уроків; `uv run math-books longform review <id>` для альтернативних 16:9 Remotion-антологій; або без `--lang` для 7 legacy-тем) та `uv run python -m unittest discover -s tests` (включно з `test_sympy_checks.py`, `test_visual_layout_stress.py`, `test_longform.py` та `hypothesis` property-based тестами). Для швидкої візуальної звірки формул і написів використовуй `--draft`.
 - Зафіксуй реальні знайдені зауваження чесно: **ніколи** не копіюй старий `approved` на змінений сценарій і не приховуй невирішені суперечності.
 
 ## Докази та результат аудиту

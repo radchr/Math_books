@@ -21,6 +21,16 @@ from math_books.image_assets import (
     query_image_catalog,
 )
 from math_books.languages import SUPPORTED_LANGUAGES
+from math_books.longform import (
+    build_longform_video,
+    discover_longforms,
+    export_longform_bundle,
+    init_longform_review,
+    load_longform,
+    review_longform,
+    tts_longform,
+    verify_longform_audio,
+)
 from math_books.music_tracks import (
     MUSIC_BACKENDS,
     PROCEDURAL_PRESETS,
@@ -295,6 +305,75 @@ def cmd_image(args: argparse.Namespace) -> int:
     raise ValueError(f"Unknown image action: {args.image_command}")
 
 
+def cmd_longform(args: argparse.Namespace) -> int:
+    root = project_root()
+    action = args.longform_command
+    if action == "list":
+        keys = discover_longforms(root)
+        if not keys:
+            print("(no long-form anthologies in content/longform/)")
+            return 0
+        for key in keys:
+            spec, scenes = load_longform(root, key)
+            rev = review_longform(root, key)
+            state = "approved" if rev["ok"] else "blocked"
+            print(
+                f"- {key:26s} | lang:{spec['language']} | chapters:{len(spec['chapters']):2d} | "
+                f"beats:{len(scenes):3d} | review:{state:8s} | {spec['title']}"
+            )
+        return 0
+    if action == "review":
+        if args.init:
+            res = init_longform_review(root, args.id)
+            print(json.dumps(res, ensure_ascii=False))
+            return 0
+        report = review_longform(root, args.id)
+        print(json.dumps(report, ensure_ascii=False))
+        return 0 if report["ok"] else 1
+    if action == "tts":
+        tts_longform(
+            root,
+            args.id,
+            force=args.force,
+            trim_edges=args.trim_edges,
+            provider=args.provider or "gemini",
+            voice=args.voice,
+        )
+        return 0
+    if action == "verify-audio":
+        report = verify_longform_audio(root, args.id, refresh=args.refresh)
+        print(json.dumps(report, ensure_ascii=False))
+        return 0 if report["ok"] else 1
+    if action == "bundle":
+        bundle, bundle_path, chapters_txt = export_longform_bundle(root, args.id)
+        print(
+            json.dumps(
+                {
+                    "id": args.id,
+                    "bundle": str(bundle_path),
+                    "youtube_chapters": str(chapters_txt),
+                    "total_frames": bundle["totalFrames"],
+                    "duration_s": bundle["totalDurationSeconds"],
+                    "chapters": len(bundle["chapters"]),
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+    if action == "build":
+        report = build_longform_video(
+            root,
+            args.id,
+            draft=args.draft,
+            chapter=args.chapter,
+            concurrency=args.concurrency,
+            use_segment_cache=not args.no_segment_cache,
+        )
+        print(json.dumps(report, ensure_ascii=False))
+        return 0 if report["ok"] else 1
+    raise ValueError(f"Unknown longform action: {action}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="math-books", description="Math_books STEM-Basketball & Digitization CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -450,6 +529,45 @@ def build_parser() -> argparse.ArgumentParser:
     p_image_imp.add_argument("--tags", default=None, help="Comma-separated tags")
     p_image_imp.add_argument("--overwrite", action="store_true")
     p_image_imp.set_defaults(func=cmd_image)
+
+    p_lf = sub.add_parser("longform", help="16:9 long-form anthology pipeline (Python SymPy/TTS/ASR -> Remotion JS)")
+    lf_sub = p_lf.add_subparsers(dest="longform_command", required=True)
+
+    p_lf_list = lf_sub.add_parser("list", help="List long-form anthologies in content/longform/")
+    p_lf_list.set_defaults(func=cmd_longform)
+
+    p_lf_rev = lf_sub.add_parser("review", help="Validate or initialize SymPy scientific/pedagogical review dossier")
+    p_lf_rev.add_argument("id")
+    p_lf_rev.add_argument("--init", action="store_true")
+    p_lf_rev.set_defaults(func=cmd_longform)
+
+    p_lf_tts = lf_sub.add_parser("tts", help="Synthesize chapter TTS audio with local ASR verification")
+    p_lf_tts.add_argument("id")
+    p_lf_tts.add_argument("--force", action="store_true")
+    p_lf_tts.add_argument("--trim-edges", action="store_true", default=True)
+    p_lf_tts.add_argument("--provider", choices=("gemini", "uk"), default=None)
+    p_lf_tts.add_argument("--voice", default=None)
+    p_lf_tts.set_defaults(func=cmd_longform)
+
+    p_lf_va = lf_sub.add_parser("verify-audio", help="Verify chapter audio provenance and ASR QA receipts")
+    p_lf_va.add_argument("id")
+    p_lf_va.add_argument("--refresh", action="store_true")
+    p_lf_va.set_defaults(func=cmd_longform)
+
+    p_lf_bun = lf_sub.add_parser("bundle", help="Export verified bundle.json (Remotion props) & youtube_chapters.txt")
+    p_lf_bun.add_argument("id")
+    p_lf_bun.set_defaults(func=cmd_longform)
+
+    p_lf_bld = lf_sub.add_parser(
+        "build",
+        help="Render 16:9 video (up to 20 min) via resumable per-chapter Remotion chunks, mux audio, and verify",
+    )
+    p_lf_bld.add_argument("id")
+    p_lf_bld.add_argument("--draft", action="store_true", help="Fast 960x540 draft render")
+    p_lf_bld.add_argument("--chapter", default=None, help="Render only a single chapter id for fast iteration")
+    p_lf_bld.add_argument("--concurrency", type=int, default=None, help="Remotion browser render concurrency")
+    p_lf_bld.add_argument("--no-segment-cache", action="store_true", help="Force re-rendering all cached segments")
+    p_lf_bld.set_defaults(func=cmd_longform)
 
     return parser
 

@@ -1,0 +1,22 @@
+{
+  "name": "math-books-remotion-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "16:9 long-form math anthology renderer powered by Remotion, React, SVG, and KaTeX (driven by Math_books Python SymPy/TTS/ASR bundle.json)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "build": "remotion render src/index.ts AnthologyVideo out/video.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.242",
+    "katex": "0.16.11",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.242"
+  },
+  "devDependencies": {
+    "@types/katex": "0.16.7",
+    "@types/react": "18.3.12",
+    "typescript": "5.7.2"
+  }
+}

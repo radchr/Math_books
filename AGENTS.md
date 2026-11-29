@@ -2,12 +2,13 @@
 
 ## Overview
 This workspace contains tools and pipelines for:
-1. **STEM & STEM-Basketball Short Videos (9:16 vertical, 1080×1920):** Engaging TikTok/Shorts-style educational videos (`uk`/`ru`/`en`) connecting classic science/math books (Ahrens 1924, Perelman 1925, etc.) and real-world/NBA phenomena to mathematics, physics, chemistry, biology, probability, and statistics. Supports both **voiceover (TTS + ASR QA)** (55–70s) and **`music_only`** (reusable music bed + on-screen captions/diagrams, 20–45s). The 7 legacy Russian basketball Python scenes remain intact.
-2. **Math Book Digitization:** Local prototype merging previously downloaded `mathedu.ru` HTML/scans and MinerU JSON, cropping illustrations, and assembling Markdown (`data/sample_md/`). Acquisition/API integrations are not implemented by `digitize`.
+1. **STEM & STEM-Basketball Short Videos (9:16 vertical, 1080×1920 — Main Pipeline):** Engaging TikTok/Shorts-style educational videos (`uk`/`ru`/`en`) connecting classic science/math books (Ahrens 1924, Perelman 1925, etc.) and real-world/NBA phenomena to mathematics, physics, chemistry, biology, probability, and statistics. Supports both **voiceover (TTS + ASR QA)** (55–70s) and **`music_only`** (reusable music bed + on-screen captions/diagrams, 20–45s). The 7 legacy Russian basketball Python scenes remain intact.
+2. **Long-Form 16:9 Anthology Videos (1920×1080, up to 20 min — Alternative JS/Remotion Pipeline):** Widescreen multi-chapter YouTube videos combining the **Python Brain** (`src/math_books/longform.py`: mandatory SymPy editorial review, multi-beat chapters, Gemini TTS + local `faster-whisper` ASR QA + word timestamps, resumable per-chapter chunked rendering with SHA-256 caching, quiet background music mixing, YouTube chapters, provenance) with the **Remotion JS/TS Renderer** (`renderer-js/`: default dark-editorial cinema composition `AksiomaCinema.tsx` with full-bleed generative SVG math & borderless glowing KaTeX, optional card-based `AnthologyVideo.tsx`, plus live browser Studio). See `docs/longform-js-pipeline.md`.
+3. **Math Book Digitization:** Local prototype merging previously downloaded `mathedu.ru` HTML/scans and MinerU JSON, cropping illustrations, and assembling Markdown (`data/sample_md/`). Acquisition/API integrations are not implemented by `digitize`.
 
 ## Tech Stack & Environment
 - **Package Manager:** `uv` (Python `>=3.13`, `.venv`)
-- **Video, Audio & Math Animation:** `manim==0.22.1`, `sympy>=1.14.0`, `ffmpeg`/`ffprobe`, `latex`/`pdflatex`, stdlib `wave` + `numpy`, `pillow`
+- **Video, Audio & Math Animation:** `manim==0.22.1` (main 9:16 pipeline), **Remotion 4 (`renderer-js/`, Node.js + React + TypeScript + KaTeX, alternative 16:9 long-form pipeline)**, `sympy>=1.14.0`, `ffmpeg`/`ffprobe`, `latex`/`pdflatex`, stdlib `wave` + `numpy`, `pillow`
 - **Local Voiceover QA & Multilingual NLP:** `faster-whisper` (`base` int8 CPU for `ru`/`en`, `small` default for `uk`), `pymorphy3`, `num2words`, `snowballstemmer`, plus non-mutating PCM16 acoustic screening (`audio_quality.py`)
 - **TTS, Music & AI APIs (`.env` — never commit or print secrets):**
   - `GEMINI_API_KEY` — Primary default TTS for all languages (`uk`, `ru`, `en`) via Gemini TTS (`gemini-3.8-flash-tts`, `gemini-2.5-flash-preview-tts`, `gemini-3.8-flash-lite-tts`), sent via `x-goog-api-key` header (never in URL query strings) with secret redaction on surfaced errors. Also used by optional `lyria` music generation (`lyria-3-clip-preview`).
@@ -18,7 +19,8 @@ This workspace contains tools and pipelines for:
 
 ## Project Structure
 - `src/math_books/`
-  - `cli.py` — Unified `math-books` CLI (`list`, `review`, `tts`, `verify-audio`, `build`, `verify`, `bank`, `music`, `image`, `digitize`)
+  - `cli.py` — Unified `math-books` CLI (`list`, `review`, `tts`, `verify-audio`, `build`, `verify`, `bank`, `music`, `image`, `longform`, `digitize`)
+  - `longform.py` — Alternative 16:9 long-form anthology pipeline (`math-books longform <list|review|tts|verify-audio|bundle|build>`): SymPy review gate, per-chapter TTS + ASR QA, `bundle.json` (with Whisper word timestamps) + `youtube_chapters.txt`, Remotion JS render invocation, audio/music muxing, and provenance (`docs/longform-js-pipeline.md`)
   - `topics.py`, `media_io.py`, `pipeline_errors.py` — Shared topic metadata, low-level WAV/locking/atomic JSON I/O and exception identities without orchestration cycles
   - `content_bank.py` — Git-backed scenario bank (`content/bank/*.json`) with rebuildable SQLite search index (`.cache/bank.sqlite`) and `math-books bank` (`list`, `show`, `search`, `promote`, `reindex`)
   - `content_review.py`, `sympy_checks.py` — Offline scientific & pedagogical review gate validating `content_reviews/<topic>.json` (and `<lang>/<topic>.json`) dossiers, extensible `CHECK_REGISTRY` exact math checks (including safe AST-allowlisted SymPy checkers `sympy_identity`, `sympy_solve`, `sympy_formula_eval` with explicit domain assumptions), and flexible `audience_age` (int or `{min, max}`). Mandatory for both `voiceover` and `music_only` lessons.
@@ -42,13 +44,16 @@ This workspace contains tools and pipelines for:
   - `build_sample_md.py` — Book-to-Markdown + cropped figures pipeline (`--pages` and `--source-pages` CLI support)
 - `content/bank/<id>.json` — Version-controlled scenario/idea bank (promoted to `content/lessons/<topic>.json` via `math-books bank promote`)
 - `content/lessons/<topic>.json` — Declarative three-language (`uk`/`ru`/`en`) lessons (`voiceover` or `music_only`) using `visual_blocks`
+- `content/longform/<id>.json` — Declarative 16:9 long-form anthology specs (single-beat or multi-beat chapters, up to 20 min) for the alternative Remotion JS pipeline (e.g., `math_paradoxes_pilot.json`, `ten_math_paradoxes_ru.json`, `aksioma_style_test.json`)
+- `renderer-js/` — Alternative 16:9 Remotion JS/TS rendering engine (default `AksiomaCinema.tsx`, optional `AnthologyVideo.tsx`, `MathVisuals.tsx`, `FormulaBox.tsx`, `npm run studio`)
 - `assets/music/`, `assets/images/` & `assets/diagrams/` — Reusable CC0/licensed music tracks (`manifest.json` + `.wav`), Pillow-preprocessed PNG image bank (`manifest.json`, including default basketball sprite `basketball_ball.png` and scientist portraits like `euler_portrait.png`; see `docs/image-assets.md`), and SVG/PNG diagrams for `image_stage` / `portrait_card`
 - `content_reviews/<topic>.json` (and `content_reviews/<lang>/<topic>.json` for new multilingual lessons) — Version-bound scientific and pedagogical review dossiers (archived revisions in `content_reviews/history/`, non-active drafts in `content_reviews/proposals/`)
 - `tests/` — Unit, regression, layout-stress, and `hypothesis` property-based suites covering CLI, editorial gates + SymPy symbolic checkers (`test_sympy_checks.py`), scenario bank, visual blocks & overlap/bounds stress (`test_visual_layout_stress.py`), `music_only` + music bank, multilingual ASR/acoustic QA, cue timelines, secret redaction, read-only status, atomic I/O, and scene math models
 - `videos/video_<topic>/` — Clean workspace for all newly generated production `.mp4` videos and `audio/` manifests
 - `test_videos/video_<topic>/` — Archived test videos and audio from earlier iterations (`video_basketball`, `video_ahrens`, `video_simpson`, `video_moneybart`, `video_hothand`, `video_free_throws`)
 - `.agents/skills/` — Project-specific agent skills:
-  - `stem-basketball-video/SKILL.md` — End-to-end production runbook for creating new 9:16 STEM & STEM-Basketball videos (`voiceover` or `music_only`)
+  - `stem-basketball-video/SKILL.md` — End-to-end production runbook for creating new 9:16 STEM & STEM-Basketball videos (`voiceover` or `music_only`, main Manim pipeline)
+  - `longform-js-video/SKILL.md` — End-to-end runbook for the alternative 16:9 long-form anthology pipeline (Python SymPy/TTS/ASR Brain + Remotion JS/TS Renderer)
   - `feynman-manim-composer/SKILL.md` — Feynman/Bruner dual-column storyboard composer (Voiceover/Captions ⟷ Manim 9:16 + `visual_blocks`) before coding
   - `anti-slop-review/SKILL.md` — Scientific and pedagogical anti-slop audit protocol before recording `content_reviews/<lang>/<topic>.json` approval
 

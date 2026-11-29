@@ -10,6 +10,9 @@ description: >-
 
 # STEM & STEM-Basketball Video Production Skill
 
+> [!TIP]
+> **Alternative 16:9 Long-Form Pipeline (Remotion JS/TS):** If the user asks for a **16:9 widescreen multi-chapter YouTube anthology** (e.g., 5–15 min *"12 Theorems..."* or *"5 NBA Paradoxes"*) or explicitly requests the **JS/Remotion engine**, use the [`longform-js-video`](../longform-js-video/SKILL.md) skill and [docs/longform-js-pipeline.md](../../../docs/longform-js-pipeline.md) instead of this 9:16 Manim vertical pipeline.
+
 ## Declarative Modular Lessons (Preferred for All New Videos)
 
 For all new videos (general STEM — math, physics, chemistry, biology — or STEM-basketball, in `uk`, `ru`, or `en`), use the **scenario bank + declarative lesson + modular `visual_blocks`** workflow ([multilingual guide](../../../docs/three-language-videos.md)):

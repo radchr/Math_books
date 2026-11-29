@@ -11,6 +11,8 @@ wheels/
 
 # Virtual environments
 .venv/
+renderer-js/node_modules/
+renderer-js/out/
 
 # Secrets
 .env

@@ -1,12 +1,13 @@
 # Math_books
 
-Інструменти та автоматизовані пайплайни для двох напрямів:
+Інструменти та автоматизовані пайплайни для трьох напрямів:
 
-1. **Науково-популярні вертикальні відео (`9:16`, `1080×1920`, `30 fps`)** — короткі освітні ролики (YouTube Shorts / TikTok / Reels) із математики, фізики, хімії, біології та баскетбольної аналітики на базі **Manim + TTS / фонова музика + `ffmpeg`**.
+1. **Науково-популярні вертикальні відео (`9:16`, `1080×1920`, `30 fps` — основний Manim-пайплайн)** — короткі освітні ролики (YouTube Shorts / TikTok / Reels) із математики, фізики, хімії, біології та баскетбольної аналітики на базі **Manim + TTS / фонова музика + `ffmpeg`**.
    - **Нові багатомовні уроки (`uk` / `ru` / `en`)** будуються декларативно з банку сценаріїв (`content/bank/` → `content/lessons/`) та модульної бібліотеки візуальних блоків (`visual_blocks/`).
    - Підтримуються два режими звуку: **`voiceover`** (озвучка + локальна ASR-перевірка) та **`music_only`** (фонова музика з бази `assets/music/` + наекранні титри й схеми).
    - **7 базових російськомовних сцен** про баскетбол і математику збережено без змін як legacy-пайплайн; ранні тестові збірки заархівовано в [`test_videos/`](test_videos/README.md), а нові продакшн-відео збираються в `videos/video_<topic>/`.
-2. **Оцифрування математичних книг** — локальний прототип (`math-books digitize`), який об'єднує HTML/скани з `mathedu.ru` та JSON-розмітку **MinerU**, вирізає ілюстрації й збирає чистий Markdown.
+2. **Довгі 16:9 відео-антології (`1920×1080`, `30 fps`, до 20 хв — альтернативний JS/Remotion-пайплайн)** — широкоформатні YouTube-відео з кількох розділів (multi-beat + чанковий кешований рендер із відновленням), що поєднують **Python-мозок** (`SymPy`-рев'ю, Gemini TTS + локальний `faster-whisper` ASR QA + пословні таймкоди, тиха фонова музика, YouTube-глави) та **JS/TS-рендерер на Remotion** (`renderer-js/`, стиль за замовчуванням **`AksiomaCinema`** — повноекранна генеративна SVG-геометрія на обсидіановому фоні з KaTeX без рамок, опційно картковий `AnthologyVideo`, плюс живий прев'ю `npm run studio`). Детальніше: [`docs/longform-js-pipeline.md`](docs/longform-js-pipeline.md).
+3. **Оцифрування математичних книг** — локальний прототип (`math-books digitize`), який об'єднує HTML/скани з `mathedu.ru` та JSON-розмітку **MinerU**, вирізає ілюстрації й збирає чистий Markdown.
 
 ---
 
@@ -103,7 +104,29 @@ uv run math-books verify hack_a_shaq_math --lang uk --frames
 uv run math-books verify perelman_echo_distance --lang uk --frames
 ```
 
-### 5. Оцифрування книг (`digitize`)
+### 5. Альтернативний 16:9 JS/Remotion-пайплайн (`longform`)
+
+```bash
+# Список 16:9 антологій (content/longform/*.json)
+uv run math-books longform list
+
+# SymPy-рев'ю (обов'язково перед TTS та рендером)
+uv run math-books longform review math_paradoxes_pilot --init
+uv run math-books longform review math_paradoxes_pilot
+
+# Озвучка + локальна ASR-перевірка + пословні таймкоди
+uv run math-books longform tts math_paradoxes_pilot
+uv run math-books longform verify-audio math_paradoxes_pilot
+
+# Швидкий 540p draft або фінальний 1920×1080 рендер + YouTube-глави
+uv run math-books longform build math_paradoxes_pilot --draft
+uv run math-books longform build math_paradoxes_pilot
+
+# Інтерактивний live-прев'ю у браузері (Remotion Studio)
+cd renderer-js && npm run studio
+```
+
+### 6. Оцифрування книг (`digitize`)
 
 ```bash
 # Збірка Markdown + вирізані рисунки з локальних HTML (mathedu.ru) та MinerU JSON
