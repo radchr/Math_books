@@ -22,7 +22,7 @@ from math_books.voiceover_qa import require_manifest_quality, timing_snapshot, v
 
 MAX_LONGFORM_DURATION_S = 1200.0  # 20 minutes hard ceiling
 
-SUPPORTED_JS_COMPOSITIONS = frozenset({"AksiomaCinema", "AnthologyVideo"})
+SUPPORTED_JS_COMPOSITIONS = frozenset({"AksiomaCinema", "AnthologyVideo", "HybridExplainer16x9"})
 
 SUPPORTED_JS_VISUALS = frozenset(
     {
@@ -36,6 +36,7 @@ SUPPORTED_JS_VISUALS = frozenset(
         "golden_phyllotaxis",
         "fourier_epicycles",
         "koch_crystal",
+        "hybrid_media",
     }
 )
 

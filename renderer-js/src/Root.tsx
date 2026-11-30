@@ -2,6 +2,10 @@ import React from "react";
 import { Composition } from "remotion";
 import { AnthologyVideo } from "./AnthologyVideo";
 import { AksiomaCinema } from "./AksiomaCinema";
+import { HybridExplainer16x9 } from "./HybridExplainer16x9";
+import { HybridShortDemo, type HybridShortProps } from "./HybridShortDemo";
+import { TifoBoard } from "./tifo/TifoPitch";
+import { INVERTED_FULLBACK_SCENARIO } from "./tifo/invertedFullbackScenario";
 import type { AnthologyBundle } from "./types";
 
 const DEFAULT_BUNDLE: AnthologyBundle = {
@@ -72,6 +76,43 @@ export const RemotionRoot: React.FC = () => {
         height={DEFAULT_BUNDLE.height}
         defaultProps={DEFAULT_BUNDLE}
         calculateMetadata={calcMeta}
+      />
+      <Composition
+        id="HybridExplainer16x9"
+        component={HybridExplainer16x9 as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={DEFAULT_BUNDLE.totalFrames}
+        fps={DEFAULT_BUNDLE.fps}
+        width={DEFAULT_BUNDLE.width}
+        height={DEFAULT_BUNDLE.height}
+        defaultProps={DEFAULT_BUNDLE}
+        calculateMetadata={calcMeta}
+      />
+      <Composition
+        id="HybridShortDemo"
+        component={HybridShortDemo as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={521}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ fps: 30, width: 1080, height: 1920, totalFrames: 521, words: [] } as HybridShortProps}
+        calculateMetadata={({ props }) => {
+          const p = props as unknown as HybridShortProps;
+          return {
+            durationInFrames: Math.max(1, p.totalFrames || 521),
+            fps: p.fps || 30,
+            width: p.width || 1080,
+            height: p.height || 1920,
+          };
+        }}
+      />
+      <Composition
+        id="TifoTacticsDemo"
+        component={TifoBoard as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={INVERTED_FULLBACK_SCENARIO.totalFrames}
+        fps={INVERTED_FULLBACK_SCENARIO.fps}
+        width={INVERTED_FULLBACK_SCENARIO.width}
+        height={INVERTED_FULLBACK_SCENARIO.height}
+        defaultProps={{ scenario: INVERTED_FULLBACK_SCENARIO }}
       />
     </>
   );

@@ -1,0 +1,144 @@
+{
+  "id": "every_basketball_shot_physics",
+  "language": "en",
+  "composition": "HybridExplainer16x9",
+  "title": "Every Basketball Shot Explained by Physics",
+  "subtitle": "Six iconic shots tested with ballistics, aerodynamics, and evolutionary simulation",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "intro_s": 3.0,
+  "chapter_card_s": 1.6,
+  "gap_s": 0.4,
+  "outro_s": 2.0,
+  "bg_music_track": "calm_science",
+  "bg_music_gain_db": -18.0,
+  "chapters": [
+    {
+      "id": "01_flat_laser",
+      "badge": "FLAT LASER",
+      "title": "The Flat Laser (42°)",
+      "subtitle": "Fastest flight — razor-thin rim margin",
+      "formula": "\\alpha_{\\min} = \\arcsin\\!\\left(\\frac{r_{\\text{ball}}}{R_{\\text{rim}}}\\right) \\approx 31.7^{\\circ}",
+      "takeaway": "A flat shot leaves only 2.0 cm of clean-entry clearance — tiny hand tremor drops clean makes to 14.5%.",
+      "visual": {
+        "template": "hybrid_media",
+        "params": {
+          "mediaType": "image",
+          "media": "hybrid_demo/comic_robot.jpg",
+          "accent": "#FB7185",
+          "heroStat": "14.5%",
+          "heroLabel": "CLEAN MAKES WITH TREMOR",
+          "compareLeft": { "label": "ZERO NOISE ROBOT", "value": "100%", "color": "#38BDF8" },
+          "compareRight": { "label": "RIM CLEARANCE", "value": "2.0 cm", "color": "#FB7185" }
+        }
+      },
+      "text": "First up: the flat laser shot. A basketball cannot enter the rim cleanly below thirty two degrees because the ball is wider than the narrow opening. At forty two degrees of release, the shot arrives fast, yet you only get two centimeters of clean room. Add tiny human hand tremor, and clean makes crash from one hundred down to fifteen percent!"
+    },
+    {
+      "id": "02_rainbow_three",
+      "badge": "RAINBOW ARC",
+      "title": "The Rainbow Three (54°)",
+      "subtitle": "Evolution's noise-robust sweet spot",
+      "formula": "|x_{\\text{err}}| < R_{\\text{rim}} - \\frac{r_{\\text{ball}}}{\\sin \\alpha}",
+      "takeaway": "Lifting the arc to 54° widens rim clearance to 7.1 cm (56.4% clean makes), while 64° loses to speed error (41.5%).",
+      "visual": {
+        "template": "hybrid_media",
+        "params": {
+          "mediaType": "video",
+          "media": "hybrid_demo/broll_arc_3d.mp4",
+          "accent": "#F5C451",
+          "heroStat": "56.4%",
+          "heroLabel": "NEARLY 4X HIGHER",
+          "compareLeft": { "label": "54° OPTIMUM", "value": "56.4%", "color": "#34D399" },
+          "compareRight": { "label": "64° TOO STEEP", "value": "41.5%", "color": "#F5C451" }
+        }
+      },
+      "text": "Next: the high rainbow three. Lift your release angle to fifty four degrees, and the rim opens up to seven centimeters of clean margin. Under the exact same hand tremor, clean makes jump nearly four times higher, up to fifty six percent! Go even steeper to sixty four degrees and accuracy drops again, because extra height magnifies speed errors."
+    },
+    {
+      "id": "03_corner_three",
+      "badge": "CORNER THREE",
+      "title": "The Corner Three (6.70 m)",
+      "subtitle": "Geometry's built-in shortcut",
+      "formula": "\\Delta d = 7.24\\,\\text{m} - 6.70\\,\\text{m} = 54\\,\\text{cm}",
+      "takeaway": "Because the sideline cuts the arc short, a corner three is 54 cm closer — requiring less launch speed for the same 3 points.",
+      "visual": {
+        "template": "hybrid_media",
+        "params": {
+          "mediaType": "image",
+          "media": "hybrid_demo/comic_corner_three.jpg",
+          "accent": "#38BDF8",
+          "heroStat": "-54 cm",
+          "heroLabel": "SHORTER FOR 3 POINTS",
+          "compareLeft": { "label": "TOP OF ARC", "value": "7.24 m", "color": "#94A3B8" },
+          "compareRight": { "label": "CORNER THREE", "value": "6.70 m", "color": "#38BDF8" }
+        }
+      },
+      "text": "Third: the corner three. Because the court sidelines cut the arc short, a corner three is fifty four centimeters closer to the hoop than a shot from the top. Shorter distance means lower launch speed, less error spread, and a higher make rate for the exact same three points. That is why modern teams hunt the corners."
+    },
+    {
+      "id": "04_bank_shot",
+      "badge": "BANK SHOT",
+      "title": "The Bank Shot (45° Glass)",
+      "subtitle": "Using the backboard as an energy brake",
+      "formula": "v_{\\text{after}} \\approx e \\cdot v_{\\text{before}},\\quad e \\approx 0.7",
+      "takeaway": "The glass absorbs roughly half the ball's horizontal kinetic energy, dropping it softly into the cylinder.",
+      "visual": {
+        "template": "hybrid_media",
+        "params": {
+          "mediaType": "image",
+          "media": "hybrid_demo/comic_bank_shot.jpg",
+          "accent": "#34D399",
+          "heroStat": "e ≈ 0.7",
+          "heroLabel": "SPEED BRAKE ON GLASS",
+          "compareLeft": { "label": "IDEAL ANGLE", "value": "45° Wing", "color": "#38BDF8" },
+          "compareRight": { "label": "ENERGY LOST", "value": "~50%", "color": "#34D399" }
+        }
+      },
+      "text": "Fourth: the classic bank shot off the glass. From the wing at forty five degrees, the backboard acts like a shock absorber. On impact, the glass kills horizontal speed, cutting horizontal kinetic energy roughly in half and dropping the ball softly into the rim. That soft drop gives shooters a much more forgiving target."
+    },
+    {
+      "id": "05_granny_shot",
+      "badge": "GRANNY SHOT",
+      "title": "The Granny Shot (Underhand)",
+      "subtitle": "Worse ballistics — superior biomechanics",
+      "formula": "\\Delta E_{\\text{rim}} \\approx -12\\%,\\quad v_{\\text{rim}}: 5.86\\text{ vs }6.24\\,\\text{m/s}",
+      "takeaway": "Pure ballistics hurts a low release (39.3% vs 50.7%), but a 2-arm pendulum cuts tremor ~30% (52.9%) and lands 12% softer.",
+      "visual": {
+        "template": "hybrid_media",
+        "params": {
+          "mediaType": "image",
+          "media": "hybrid_demo/comic_granny_shot.jpg",
+          "accent": "#F5C451",
+          "heroStat": "52.9%",
+          "heroLabel": "WINS WITH -30% TREMOR",
+          "compareLeft": { "label": "SAME TREMOR", "value": "39.3%", "color": "#FB7185" },
+          "compareRight": { "label": "PENDULUM (-30%)", "value": "52.9%", "color": "#34D399" }
+        }
+      },
+      "text": "Fifth: the underhand granny shot. Here is a physics surprise: with equal hand tremor, releasing lower is actually worse, dropping clean makes from fifty one down to thirty nine percent! So why did Rick Barry make ninety percent? Two arms swinging like a shoulder pendulum cut tremor by roughly thirty percent, and the ball reaches the rim twelve percent softer."
+    },
+    {
+      "id": "06_streetball_wind",
+      "badge": "WIND & DRAG",
+      "title": "The Streetball Wind Shot",
+      "subtitle": "150,000 aerodynamic throws with drag & gusts",
+      "formula": "F_d = \\frac{1}{2}\\rho C_d A v_{\\text{rel}}^2,\\quad \\theta_{\\text{opt}} \\approx 50.7^{\\circ}",
+      "takeaway": "In outdoor wind gusts (±1.2 m/s), ultra-high hangtime gets blown off course — evolution nudges the arc slightly lower to 50.7°.",
+      "visual": {
+        "template": "hybrid_media",
+        "params": {
+          "mediaType": "image",
+          "media": "hybrid_demo/comic_kid.jpg",
+          "accent": "#38BDF8",
+          "heroStat": "50.7°",
+          "heroLabel": "OUTDOOR WIND OPTIMUM",
+          "compareLeft": { "label": "INDOOR TIRED", "value": "51.4°", "color": "#F5C451" },
+          "compareRight": { "label": "WINDY COURT", "value": "50.7°", "color": "#38BDF8" }
+        }
+      },
+      "text": "Finally: outdoor basketball in the wind. When we add air drag, backspin, fatigue, and shifting wind gusts, a very high arc stays in the air too long and gets pushed away from the target. Evolution lowers the ideal release slightly to fifty one degrees, balancing target size against flight time. Every shot on the court is a physics balance."
+    }
+  ]
+}

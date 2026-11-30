@@ -44,19 +44,21 @@ This workspace contains tools and pipelines for:
   - `build_sample_md.py` — Book-to-Markdown + cropped figures pipeline (`--pages` and `--source-pages` CLI support)
 - `content/bank/<id>.json` — Version-controlled scenario/idea bank (promoted to `content/lessons/<topic>.json` via `math-books bank promote`)
 - `content/lessons/<topic>.json` — Declarative three-language (`uk`/`ru`/`en`) lessons (`voiceover` or `music_only`) using `visual_blocks`
-- `content/longform/<id>.json` — Declarative 16:9 long-form anthology specs (single-beat or multi-beat chapters, up to 20 min) for the alternative Remotion JS pipeline (e.g., `math_paradoxes_pilot.json`, `ten_math_paradoxes_ru.json`, `aksioma_style_test.json`)
-- `renderer-js/` — Alternative 16:9 Remotion JS/TS rendering engine (default `AksiomaCinema.tsx`, optional `AnthologyVideo.tsx`, `MathVisuals.tsx`, `FormulaBox.tsx`, `npm run studio`)
-- `assets/music/`, `assets/images/` & `assets/diagrams/` — Reusable CC0/licensed music tracks (`manifest.json` + `.wav`), Pillow-preprocessed PNG image bank (`manifest.json`, including default basketball sprite `basketball_ball.png` and scientist portraits like `euler_portrait.png`; see `docs/image-assets.md`), and SVG/PNG diagrams for `image_stage` / `portrait_card`
+- `content/longform/<id>.json` — Declarative 16:9 long-form anthology specs (single-beat or multi-beat chapters, up to 20 min) for the alternative Remotion JS pipeline (e.g., `math_paradoxes_pilot.json`, `ten_math_paradoxes_ru.json`, `aksioma_style_test.json`, `every_basketball_shot_physics.json`)
+- `renderer-js/` — Alternative 16:9 Remotion JS/TS rendering engine (default `AksiomaCinema.tsx`, Hybrid 2.0 `HybridExplainer16x9.tsx` + `HybridShortDemo.tsx`, Tifo Football 2.5D isometric tactical engine `src/tifo/` with `d3-delaunay` Voronoi + `roughjs`, optional `AnthologyVideo.tsx`, `MathVisuals.tsx`, `FormulaBox.tsx`, `npm run studio`)
+- `godot_soccer_demo/` — Standalone Godot 4 (`4.7+`) Vulkan Movie Maker 3D physics soccer arena prototype (AI Warehouse style, pure-text `.tscn`/`.gd`, ready for future `godot-rl` training)
+- `assets/blender/`, `assets/music/`, `assets/images/` & `assets/diagrams/` — Headless Blender `bpy` 3D B-roll/thumbnail scripts (`broll_arc_9x16.py`, `compose_thumbnail.py`, `genetic_shooter_thumb.py`), reusable CC0/licensed music tracks (`manifest.json` + `.wav`), Pillow-preprocessed PNG image bank (`manifest.json`; see `docs/image-assets.md`), and SVG/PNG diagrams for `image_stage` / `portrait_card`
 - `content_reviews/<topic>.json` (and `content_reviews/<lang>/<topic>.json` for new multilingual lessons) — Version-bound scientific and pedagogical review dossiers (archived revisions in `content_reviews/history/`, non-active drafts in `content_reviews/proposals/`)
 - `tests/` — Unit, regression, layout-stress, and `hypothesis` property-based suites covering CLI, editorial gates + SymPy symbolic checkers (`test_sympy_checks.py`), scenario bank, visual blocks & overlap/bounds stress (`test_visual_layout_stress.py`), `music_only` + music bank, multilingual ASR/acoustic QA, cue timelines, secret redaction, read-only status, atomic I/O, and scene math models
 - `videos/video_<topic>/` — Clean workspace for all newly generated production `.mp4` videos and `audio/` manifests
 - `test_videos/video_<topic>/` — Archived test videos and audio from earlier iterations (`video_basketball`, `video_ahrens`, `video_simpson`, `video_moneybart`, `video_hothand`, `video_free_throws`)
 - `.agents/skills/` — Project-specific agent skills:
   - `stem-basketball-video/SKILL.md` — End-to-end production runbook for creating new 9:16 STEM & STEM-Basketball videos (`voiceover` or `music_only`, main Manim pipeline)
-  - `longform-js-video/SKILL.md` — End-to-end runbook for the alternative 16:9 long-form anthology pipeline (Python SymPy/TTS/ASR Brain + Remotion JS/TS Renderer)
+  - `longform-js-video/SKILL.md` — End-to-end runbook for the alternative 16:9 long-form anthology, Hybrid 2.0, and Tifo isometric pipelines (Python SymPy/TTS/ASR Brain + Remotion JS/TS Renderer)
   - `feynman-manim-composer/SKILL.md` — Feynman/Bruner dual-column storyboard composer (Voiceover/Captions ⟷ Manim 9:16 + `visual_blocks`) before coding
   - `anti-slop-review/SKILL.md` — Scientific and pedagogical anti-slop audit protocol before recording `content_reviews/<lang>/<topic>.json` approval
   - `blender-3d-assets/SKILL.md` — Hybrid Blender 3D B-roll clip (EEVEE) & thumbnail (Cycles) generator via headless `bpy` scripts and optional live `blender` MCP server
+  - `godot-3d-simulations/SKILL.md` — Godot 4 3D physics arena & Vulkan `--write-movie` 60fps capture pipeline (AI Warehouse style, ready for `godot-rl`)
 
 ## Critical Project Conventions
 

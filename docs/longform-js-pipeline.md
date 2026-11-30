@@ -43,11 +43,15 @@ renderer-js/ (React + SVG + KaTeX)  ->  <id>_16x9.mp4 + <id>_16x9.build.json + p
 - **CLI Entrypoint:** [`src/math_books/cli.py`](../src/math_books/cli.py) (`math-books longform ...`)
 - **JS/TS Renderer:** [`renderer-js/`](../renderer-js/)
   - `src/AksiomaCinema.tsx` — **default** 16:9 dark-editorial cinema composition (obsidian canvas `#030508`, drifting hairline grid & dust, full-bleed glowing generative SVG math canvases `golden_phyllotaxis` with exact golden-spiral growth factor $b = \frac{2\ln\varphi}{\pi}$, `fourier_epicycles`, `koch_crystal`, unlimited Roman chapter numerals via `toRoman()`, plus seamless support for all `MathVisuals` templates, serif museum titles, borderless glowing KaTeX equations, and minimal Whisper word-synced cinema subtitles).
+  - `src/HybridExplainer16x9.tsx` — **Hybrid 2.0 16:9 visual explainer** (`"composition": "HybridExplainer16x9"`, `"visual": {"template": "hybrid_media"}`): combines Spider-Verse/Vox cel-shaded comic illustrations (`renderer-js/public/hybrid_demo/*.jpg`) and Blender EEVEE 3D B-roll clips (`assets/blender/broll_arc_9x16.py`) on the left visual stage with a modern dark-editorial frosted-glass HUD (giant glowing stats, stat-comparison cards, floating KaTeX, broadcast top bar, kinetic yellow highlight-pill Whisper word-synced subtitles). Reference spec: [`content/longform/every_basketball_shot_physics.json`](../content/longform/every_basketball_shot_physics.json).
+  - `src/HybridShortDemo.tsx` — 9:16 vertical Hybrid 2.0 prototype combining comic illustrations, Blender 3D B-roll, and kinetic editorial typography.
+  - `src/tifo/` — **Tifo Football-style 2.5D Isometric Tactical Engine** (`TifoPitch.tsx`, `PlayerSprite.tsx`, `iso.ts`, `types.ts`, `invertedFullbackScenario.ts`, registered as `TifoTacticsDemo`): procedural isometric stadium (`105×68 m`), live `d3-delaunay` Voronoi pitch-control diagrams, `roughjs` hand-drawn dashed passing lanes & tactical zones (6-fps line boil), spotlight dimming masks, and 25-fps editorial cutout player sprites.
   - `src/AnthologyVideo.tsx` — optional card-based 16:9 composition (selectable via `"composition": "AnthologyVideo"` in the JSON spec; validated against `SUPPORTED_JS_COMPOSITIONS` in `load_longform()`).
   - `src/components/MathVisuals.tsx` — localized (`uk`/`ru`/`en` via `language` prop and `VISUAL_STRINGS`) animated SVG visual templates (`number_line_limit`, `gabriel_horn`, `hilbert_curve`, `proof_steps`, `compare_bars`, `parabola_hangtime`, `timeline_cards`).
   - `src/components/FormulaBox.tsx` — KaTeX LaTeX formula renderer.
-  - `src/Root.tsx` — Remotion composition registration (`AksiomaCinema` and `AnthologyVideo`) with dynamic `calculateMetadata` driven by `bundle.json`.
-- **Pilot Example:** [`content/longform/math_paradoxes_pilot.json`](../content/longform/math_paradoxes_pilot.json) & [`content_reviews/math_paradoxes_pilot.json`](../content_reviews/math_paradoxes_pilot.json)
+  - `src/Root.tsx` — Remotion composition registration (`AksiomaCinema`, `HybridExplainer16x9`, `AnthologyVideo`, `HybridShortDemo`, `TifoTacticsDemo`) with dynamic `calculateMetadata` driven by `bundle.json`.
+- **3D Physics Arena Prototype (Godot 4):** [`godot_soccer_demo/`](../godot_soccer_demo/) — standalone Godot 4 (`4.7+`) Vulkan Movie Maker (`--write-movie ... --fixed-fps 60`) 3D soccer simulation in AI Warehouse style (`RigidBody3D` cube players + ball, bleachers, diegetic wall scoreboards), ready for future `godot-rl` integration.
+- **Pilot Examples:** [`content/longform/math_paradoxes_pilot.json`](../content/longform/math_paradoxes_pilot.json), [`content/longform/every_basketball_shot_physics.json`](../content/longform/every_basketball_shot_physics.json) & corresponding dossiers in `content_reviews/`.
 - **Tests:** [`tests/test_longform.py`](../tests/test_longform.py)
 
 ---
@@ -103,6 +107,8 @@ renderer-js/ (React + SVG + KaTeX)  ->  <id>_16x9.mp4 + <id>_16x9.build.json + p
 
 ### Supported `visual.template` Values
 Defined in `SUPPORTED_JS_VISUALS` (`src/math_books/longform.py`):
+- **Hybrid 2.0 visual explainer (`HybridExplainer16x9.tsx`):**
+  - `hybrid_media` — comic illustration (`image`) or Blender 3D video (`video`) on the left stage with `accent`, `heroStat`, `heroLabel`, `cards: [{ label, value, color }]` on the right modern editorial HUD (`content/longform/every_basketball_shot_physics.json`).
 - **Full-bleed cinema canvases (`AksiomaCinema.tsx`):**
   - `golden_phyllotaxis` — blooming Vogel phyllotaxis spiral + exact logarithmic golden spiral ($r(\theta+\pi/2)=\varphi\,r(\theta)$).
   - `fourier_epicycles` — rotating harmonic epicycle chain tracing a glowing curve.

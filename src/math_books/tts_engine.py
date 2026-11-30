@@ -581,8 +581,30 @@ def _generate_batch(
                     raise _safe_gemini_error(error, api_key) from None
                 except (RuntimeError, ValueError, httpx.HTTPError) as error:
                     last_error = _safe_gemini_error(error, api_key)
+                    if not pin_model and "429" in str(last_error) and candidate != FALLBACK_MODEL:
+                        candidate_models = [FALLBACK_MODEL] * 3
                     if isinstance(error, ValueError) and attempt_idx >= 1:
                         break
+            if last_error is not None and not pin_model and "429" in str(last_error) and actual_model != FALLBACK_MODEL:
+                try:
+                    actual_model = FALLBACK_MODEL
+                    synthesize_gemini_tts(scene["text"], staged_wav, api_key, model=FALLBACK_MODEL, voice=voice)
+                    if trim_edges:
+                        trim_wav_edges(staged_wav)
+                    _check_clip_qa(
+                        staged_wav,
+                        scene["text"],
+                        scene["id"],
+                        audio_dir,
+                        project_root,
+                        refresh=True,
+                        language=language,
+                    )
+                    last_error = None
+                except (RecognitionError, ReviewRequiredError, FatalTTSError) as error:
+                    raise _safe_gemini_error(error, api_key) from None
+                except (RuntimeError, ValueError, httpx.HTTPError) as error:
+                    last_error = _safe_gemini_error(error, api_key)
             if last_error is not None:
                 raise last_error from None
             if language != "ru" or pin_model:
